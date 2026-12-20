@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polaris Puzzle</title>
+<meta name="claude:search" content="Polaris Puzzle is a free collection of merge puzzle games for ages 13 and up that installs on phones like an app. Its first game, Fizzworks, is a sparkling water merge story: merge fruit, cans and spices to serve customers and grow a struggling drink brand, with a new story chapter every 10 levels.">
+<meta name="theme-color" content="#0d2b3e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Polaris Puzzle">
+<style>
+:root{color-scheme:dark;--aqua:#4fe3ff;--lime:#b9f45a;--pink:#ff6fae;--ink:#f2fbff;--dim:#9fc3d6;--line:rgba(140,220,255,.25)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#082231 radial-gradient(ellipse at 50% -10%,#1d6d8f 0,#0b3349 45%,#061a26 100%);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{text-align:center;padding:max(36px,env(safe-area-inset-top)) 16px 26px}
+.k{color:var(--pink);font-weight:800;letter-spacing:.32em;text-transform:uppercase;font-size:13px;margin:0 0 6px}
+h1{margin:0;font-weight:900;font-size:clamp(44px,11vw,76px);line-height:.95;background:linear-gradient(#fff,#9ff3ff 45%,#33b6e6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0a4a66)}
+header p{color:var(--dim);margin:10px 0 0}
+.age{display:inline-block;margin-top:12px;border:1px solid var(--lime);color:var(--lime);font-weight:800;border-radius:999px;padding:2px 12px;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:rgba(10,32,48,.92);transition:transform .15s,border-color .15s}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--aqua)}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.art{aspect-ratio:16/10;display:block;width:100%}
+.card div{padding:14px 18px 18px}
+.card h2{margin:0;font-size:24px;font-weight:900}
+.card p{margin:4px 0 0;color:var(--dim)}
+.soon{opacity:.55;pointer-events:none}
+footer{text-align:center;color:var(--dim);font-size:14px;padding:0 16px max(30px,env(safe-area-inset-bottom))}
+footer a{color:var(--aqua);display:inline-block;min-height:44px;line-height:44px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p class="k">Polaris Virtual Solutions</p>
+  <h1>Polaris Puzzle</h1>
+  <p>Merge, plan and build your way up.</p>
+  <span class="age">Ages 13+</span>
+</header>
+<main>
+  <a class="card" href="games/fizzworks.html">
+    <svg class="art" viewBox="0 0 320 200" aria-hidden="true">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6d8f"/><stop offset="1" stop-color="#0a2c3f"/></linearGradient>
+      <linearGradient id="cn" x1="0" x2="1"><stop offset="0" stop-color="#e0b400"/><stop offset=".4" stop-color="#ffe066"/><stop offset="1" stop-color="#d49b00"/></linearGradient></defs>
+      <rect width="320" height="200" fill="url(#bg)"/>
+      <g fill="none" stroke="#bff6ff" stroke-width="2" opacity=".6"><circle cx="60" cy="40" r="10"/><circle cx="90" cy="80" r="6"/><circle cx="260" cy="50" r="12"/><circle cx="240" cy="150" r="7"/><circle cx="40" cy="150" r="8"/></g>
+      <g transform="translate(130 28)">
+        <path d="M14 22 Q14 12 24 11 H56 Q66 12 66 22 V118 Q66 128 56 129 H24 Q14 128 14 118Z" fill="url(#cn)"/>
+        <rect x="14" y="40" width="52" height="7" fill="#fff" opacity=".5"/><rect x="14" y="100" width="52" height="7" fill="#fff" opacity=".5"/>
+        <rect x="18" y="16" width="6" height="108" rx="3" fill="#fff" opacity=".3"/>
+        <rect x="16" y="62" width="48" height="24" rx="4" fill="#fff" opacity=".8"/>
+        <text x="40" y="78" font-family="system-ui,sans-serif" font-weight="900" font-size="9" text-anchor="middle" fill="#0b3349">FIZZWORKS</text>
+        <ellipse cx="40" cy="12" rx="26" ry="5" fill="#cfd6de"/><ellipse cx="40" cy="12" rx="19" ry="3" fill="#8a96a3"/>
+      </g>
+      <g transform="translate(50 92)"><ellipse cx="30" cy="38" rx="26" ry="20" fill="#ffd43b" transform="rotate(-25 30 38)"/><path d="M34 16 q8 -14 22 -12 q-6 14 -22 12z" fill="#3fb85a"/></g>
+      <g transform="translate(222 92)"><path d="M30 60 C8 46 6 24 16 18 C24 14 36 14 44 18 C54 24 52 46 30 60Z" fill="#e03131"/><path d="M14 19 L22 10 L30 17 L38 10 L46 19 Q30 24 14 19Z" fill="#2f9e44"/></g>
+      <text x="160" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="22" fill="#b9f45a">+ = !</text>
+    </svg>
+    <div><h2>Fizzworks</h2><p>Merge fruit, cans and spices to turn Benny's flop of a drink brand into a hit. New story chapter every 10 levels.</p></div>
+  </a>
+  <div class="card soon" aria-disabled="true">
+    <svg class="art" viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#0b2738"/><text x="160" y="112" fill="#9fc3d6" font-family="system-ui" font-weight="800" font-size="22" text-anchor="middle">MORE PUZZLES SOON</text></svg>
+    <div><h2>Coming soon</h2><p>New games arrive here automatically.</p></div>
+  </div>
+</main>
+<footer>Made by Polaris Virtual Solutions LLC · <a href="privacy.html">Privacy policy</a></footer>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

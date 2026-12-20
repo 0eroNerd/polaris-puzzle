@@ -1,0 +1,18 @@
+{
+  "name": "Polaris Puzzle - Merge Games",
+  "short_name": "Polaris Puzzle",
+  "description": "Merge puzzle games for ages 13 and up. Start with Fizzworks: help Benny turn his struggling sparkling water brand into a hit.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#082231",
+  "theme_color": "#0d2b3e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
