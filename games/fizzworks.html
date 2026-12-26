@@ -11,6 +11,7 @@
 <style>
 :root{color-scheme:dark;--ink:#f2fbff;--dim:#9fc3d6;--aqua:#4fe3ff;--lime:#b9f45a;--pink:#ff6fae;--gold:#ffd25a;--panel:rgba(10,32,48,.92);--line:rgba(140,220,255,.25)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#082231 radial-gradient(ellipse at 50% -10%,#1d6d8f 0,#0b3349 45%,#061a26 100%);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
@@ -27,7 +28,7 @@ svg{display:block}
 /* ---------- home ---------- */
 #home{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
 .brandk{color:var(--pink);font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:12px;margin:8px 0 0}
-.title{margin:2px 0 0;font-size:clamp(42px,12vw,64px);font-weight:900;line-height:1;letter-spacing:-.01em;background:linear-gradient(#ffffff,#9ff3ff 45%,#33b6e6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0a4a66)}
+.title{margin:10px 0 0;font-size:clamp(42px,12vw,64px);font-weight:900;line-height:1;letter-spacing:-.01em;background:linear-gradient(#ffffff,#9ff3ff 45%,#33b6e6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0a4a66)}
 .sub{color:var(--dim);margin:2px 0 8px;font-weight:600}
 .stats{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
 .pill{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
@@ -111,6 +112,7 @@ svg{display:block}
 .item .tx b{display:block}
 .item .tx small{color:var(--dim)}
 .item .btn{min-height:44px;padding:6px 12px;font-size:15px}
+.tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;background:rgba(185,244,90,.15);color:var(--lime)}.tag.warn{background:rgba(255,160,90,.15);color:#ffb37a}.tag.best{background:rgba(255,210,90,.2);color:var(--gold)}
 .pips{display:flex;gap:3px;margin-top:3px}.pips i{width:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.pips i.f{background:var(--lime)}
 .tabs{display:flex;gap:6px;margin-top:6px}
 .tabs button{flex:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800}
@@ -146,8 +148,7 @@ svg{display:block}
 
 <!-- HOME -->
 <section id="home" class="scr on">
-  <p class="brandk" id="brandk">Polaris Puzzle</p>
-  <h1 class="title">Fizzworks</h1>
+  <h1 class="title" id="brandk">Fizzworks</h1>
   <p class="sub">A sparkling water merge story</p>
   <div class="stats">
     <span class="pill"><i class="coin"></i><span id="hCoins">0</span></span>
@@ -166,7 +167,10 @@ svg{display:block}
       <button class="btn alt" id="bStory">Story so far</button>
       <button class="btn alt" id="bSound">Sound: on</button>
     </div>
-    <button class="btn alt" id="bHow">How to play</button>
+    <div class="row">
+      <button class="btn gold" id="bShop">Shop</button>
+      <button class="btn alt" id="bHow">How to play</button>
+    </div>
   </div>
   <a class="hub" id="hubLink" href="../index.html" hidden>&larr; All Polaris Puzzle games</a>
   <p class="tm" style="margin:10px 0 0;text-align:center;font-size:12px;opacity:.65">POLARISVS&trade; and PVS&trade; are trademarks of Polaris Virtual Solutions LLC.</p>
@@ -209,16 +213,18 @@ svg{display:block}
   <p id="wText"></p>
   <p style="font-size:22px;font-weight:900;color:var(--gold)" id="wCoins"></p>
   <div class="btns">
+    <button class="btn gold" id="wDouble" hidden>Watch an ad: double coins</button>
     <button class="btn" id="wNext">Next level</button>
     <button class="btn alt" id="wHome">Home</button>
   </div>
-  <div id="wAd" hidden><button class="btn gold" id="wNoAds">Remove ads ($4.99)</button></div>
+
 </div></div>
 
 <div class="ov" id="fail"><div class="card">
   <h2>Out of stock!</h2>
   <p>You ran out of supply crates before every customer was served.</p>
   <div class="btns">
+    <button class="btn gold" id="fAd" hidden>Watch an ad: +6 crates</button>
     <button class="btn gold" id="fMore">+6 crates for 60 coins</button>
     <button class="btn" id="fRetry">Try again</button>
     <button class="btn alt" id="fHome">Home</button>
@@ -239,6 +245,15 @@ svg{display:block}
   <span class="pill"><i class="coin"></i><span id="uCoins">0</span></span>
   <div class="list" id="uList"></div>
   <div class="btns"><button class="btn alt" id="uClose">Done</button></div>
+</div></div>
+
+<div class="ov" id="store"><div class="card">
+  <h2>Shop</h2>
+  <p>Support Benny's business. Every purchase helps us make more games.</p>
+  <span class="pill"><i class="coin"></i><span id="stCoins">0</span></span>
+  <div class="list" id="stList"></div>
+  <p style="font-size:13px;margin-top:10px">One-time items come back if you reinstall (tap Restore purchases). Coin packs are used up and can't be restored after an uninstall.</p>
+  <div class="btns"><button class="btn alt" id="stRestore">Restore purchases</button><button class="btn alt" id="stClose">Done</button></div>
 </div></div>
 
 <div class="ov" id="lab"><div class="card">
@@ -263,6 +278,7 @@ svg{display:block}
     <div class="item"><span class="tx">Coins</span><button class="btn" id="aCoins">+1000</button></div>
     <div class="item"><span class="tx">Unlock all flavors and cans</span><button class="btn" id="aAll">Unlock</button></div>
     <div class="item"><span class="tx">Infinite crates this level</span><button class="btn" id="aInf">On</button></div>
+    <div class="item"><span class="tx">Clear test purchases</span><button class="btn alt" id="aBuys">Clear</button></div>
     <div class="item"><span class="tx">Erase all progress</span><button class="btn alt" id="aReset">Reset</button></div>
   </div>
   <div class="btns"><button class="btn alt" id="aClose">Close</button></div>
@@ -271,21 +287,124 @@ svg{display:block}
 <div class="toast" id="toast"></div>
 
 <script>
-// Money hooks. Switched off. Wire ads and Google Play Billing here, update privacy.html
-// and the Play data safety form BEFORE setting enabled to true.
-window.PolarisMoney = {
-  adFree() { try { return localStorage.getItem('polaris-puzzle-adfree') === '1'; } catch (e) { return false; } },
-  showBreakAd() { return Promise.resolve(); },   // between levels; resolves when the ad closes
-  buyAdFree() { return Promise.resolve(false); }, // one-time $4.99; resolves true if bought
-  enabled: false
-};
+/* Ads and purchases.
+   MODE 'test': in-page fake ads and a fake checkout (web preview, nothing is charged).
+   In the Android app the native provider is used: AdMob ads + Google Play Billing (cordova-plugin-purchase).
+   MODE 'off': no ads, no store.  RELEASE true hides the test panel. */
+window.POLARIS_CFG = { MODE: 'off', RELEASE: true,
+  // AdMob ad unit ids for the Android app. Empty = Google's test ads.
+  ADMOB: { rewarded: 'ca-app-pub-7447312278944386/8974311075', interstitial: 'ca-app-pub-7447312278944386/9372932170' } };
+window.PolarisMoney = (() => {
+  const CFG = window.POLARIS_CFG, KEY = 'polaris-puzzle-owned';
+  const PRODUCTS = [
+    { id: 'adfree', name: 'Ad-free forever', price: '$4.99', once: true, desc: 'No more ads between levels, and every ad reward is yours without watching a video.' },
+    { id: 'starter_pack', name: 'Starter Pack', price: '$1.99', once: true, best: true, desc: '1,500 coins plus the Stripes and Bubbles can designs.' },
+    { id: 'fizz_pass', name: 'Fizz Pass', price: '$2.99', once: true, desc: 'Double coins from every level you clear, forever.' },
+    { id: 'coins_1000', name: '1,000 coins', price: '$0.99', coins: 1000, desc: 'A tip jar full of coins.' },
+    { id: 'coins_6000', name: '6,000 coins', price: '$4.99', coins: 6000, desc: 'A cash register. 20% bonus coins.' },
+    { id: 'coins_14000', name: '14,000 coins', price: '$9.99', coins: 14000, desc: 'A bank vault. 40% bonus coins.' } ];
+  let owned = {}; try { owned = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const saveOwned = () => { try { localStorage.setItem(KEY, JSON.stringify(owned)); } catch (e) {} };
+  const has = id => !!owned[id] || !!(native.store && native.owns(id));
+
+  function overlay(html) { const d = document.createElement('div'); d.className = 'ov on'; d.style.zIndex = 120; d.innerHTML = `<div class="card">${html}</div>`; document.body.appendChild(d); return d; }
+  const test = {
+    ad(kind) {
+      return new Promise(res => {
+        let n = kind === 'reward' ? 5 : 3;
+        const d = overlay(`<p style="color:var(--pink);font-weight:800">Test ad</p><h2>Ad playing</h2><p>Real ads show here in the Play version. <b id="moN">${n}</b></p><div class="btns"><button class="btn alt" id="moX">Close</button></div>`);
+        const tick = setInterval(() => { n--; const b = d.querySelector('#moN'); if (b) b.textContent = n > 0 ? n : 'Done'; if (n <= 0) clearInterval(tick); }, 1000);
+        d.querySelector('#moX').onclick = () => { clearInterval(tick); d.remove(); res(n <= 0); };
+      });
+    },
+    buy(p) {
+      return new Promise(res => {
+        const d = overlay(`<p style="color:var(--pink);font-weight:800">Test purchase</p><h2>${p.name}</h2><p>${p.price}. This is a test, no money is charged.</p><div class="btns"><button class="btn gold" id="moB">Buy</button><button class="btn alt" id="moC">Cancel</button></div>`);
+        d.querySelector('#moB').onclick = () => { d.remove(); res(true); };
+        d.querySelector('#moC').onclick = () => { d.remove(); res(false); };
+      });
+    },
+    restore() { return Promise.resolve([]); }
+  };
+  const TEST_IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' };
+  const native = {
+    A: null, store: null, wait: {}, late: null,
+    async init() {
+      const Cap = window.Capacitor;
+      try { this.A = Cap.registerPlugin('AdMob'); } catch (e) {}
+      if (this.A) {
+        try { const ci = await this.A.requestConsentInfo(); if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') await this.A.showConsentForm(); } catch (e) {}
+        try { await this.A.initialize({ initializeForTesting: !CFG.ADMOB.rewarded, tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false, maxAdContentRating: 'Teen' }); } catch (e) {}
+      }
+      const startBilling = () => {
+        const S = window.CdvPurchase; if (!S) return; const { store, ProductType, Platform } = S; this.store = store;
+        store.register(PRODUCTS.map(p => ({ id: p.id, type: p.once ? ProductType.NON_CONSUMABLE : ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY })));
+        store.when()
+          .productUpdated(pr => { const p = PRODUCTS.find(x => x.id === pr.id); if (p && pr.pricing) p.price = pr.pricing.price; })
+          .approved(t => { for (const pr of t.products) { const w = this.wait[pr.id]; if (w) { delete this.wait[pr.id]; w(true); } else if (this.late) this.late(pr.id); } t.finish(); });
+        store.initialize([Platform.GOOGLE_PLAY]);
+      };
+      if (window.CdvPurchase) startBilling(); else document.addEventListener('deviceready', startBilling, false);
+    },
+    ad(kind) {
+      const A = this.A; if (!A) return Promise.resolve(kind !== 'reward');
+      const reward = kind === 'reward', id = (reward ? CFG.ADMOB.rewarded : CFG.ADMOB.interstitial) || (reward ? TEST_IDS.rewarded : TEST_IDS.interstitial);
+      return new Promise(async res => {
+        const hs = []; let earned = false, done = false;
+        const end = v => { if (done) return; done = true; hs.forEach(h => h.remove && h.remove()); res(v); };
+        try {
+          if (reward) {
+            hs.push(await A.addListener('onRewardedVideoAdReward', () => { earned = true; }));
+            hs.push(await A.addListener('onRewardedVideoAdDismissed', () => end(earned)));
+            hs.push(await A.addListener('onRewardedVideoAdFailedToShow', () => end(false)));
+            await A.prepareRewardVideoAd({ adId: id, isTesting: !CFG.ADMOB.rewarded });
+            await A.showRewardVideoAd();
+          } else {
+            hs.push(await A.addListener('interstitialAdDismissed', () => end(true)));
+            hs.push(await A.addListener('interstitialAdFailedToShow', () => end(true)));
+            await A.prepareInterstitial({ adId: id, isTesting: !CFG.ADMOB.interstitial });
+            await A.showInterstitial();
+          }
+        } catch (e) { end(!reward); }
+      });
+    },
+    buy(p) {
+      const st = this.store; if (!st) return Promise.resolve(false);
+      const pr = st.get(p.id), offer = pr && pr.getOffer(); if (!offer) return Promise.resolve(false);
+      return new Promise(res => { this.wait[p.id] = res; st.order(offer).then(err => { if (err && this.wait[p.id]) { delete this.wait[p.id]; res(false); } }); });
+    },
+    async restore() { const st = this.store; if (!st) return []; await st.restorePurchases(); return PRODUCTS.filter(p => p.once && st.owned(p.id)).map(p => p.id); },
+    owns(id) { return !!(this.store && this.store.owned(id)); }
+  };
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const P = isNative ? native : test;
+  const on = CFG.MODE !== 'off';
+  if (on && isNative) native.init();
+  let granter = null;
+  native.late = id => { const p = PRODUCTS.find(x => x.id === id); if (!p) return; if (p.once) { if (owned[id]) return; owned[id] = 1; saveOwned(); } granter && granter(p); };
+  return {
+    on, native: isNative, products: PRODUCTS, has, setGranter(g) { granter = g; },
+    adFree: () => has('adfree'),
+    // Resolves true when the player earned the reward. Ad-free players get it without a video.
+    reward() { if (!on) return Promise.resolve(false); if (has('adfree')) return Promise.resolve(true); return P.ad('reward'); },
+    breakAd() { if (!on || has('adfree')) return Promise.resolve(); return P.ad('next').then(() => {}); },
+    async buy(id) {
+      const p = PRODUCTS.find(x => x.id === id); if (!p || !on || (p.once && has(id))) return false;
+      const ok = await P.buy(p); if (!ok) return false;
+      if (p.once) { owned[id] = 1; saveOwned(); }
+      granter && granter(p); return true;
+    },
+    async restore() { const ids = await P.restore(); for (const id of ids) { const p = PRODUCTS.find(x => x.id === id); if (p && p.once && !owned[id]) { owned[id] = 1; granter && granter(p); } } saveOwned(); return ids.length; },
+    resetTest() { owned = {}; saveOwned(); }
+  };
+})();
 </script>
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const COLS = 6, ROWS = 7, N = COLS * ROWS, MAXT = 8;
+const COLS = 6, ROWS = 7, N = COLS * ROWS, MAXT = 8, M = window.PolarisMoney, CFG = window.POLARIS_CFG;
 
 /* ================= art ================= */
 const S = inner => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
@@ -534,10 +653,13 @@ const STORY = [
 
 /* ================= save ================= */
 const KEY = 'polaris-puzzle-fizzworks-v1';
-const DEF = { level: 1, coins: 0, sold: 0, stars: {}, up: { crate: 0, fresh: 0, tips: 0, head: 0 }, flavors: [0], designs: [0], fl: 0, de: 0, seen: [], muted: false, admin: false };
+const DEF = { level: 1, coins: 0, sold: 0, stars: {}, up: { crate: 0, fresh: 0, tips: 0, head: 0 }, flavors: [0], designs: [0], fl: 0, de: 0, seen: [], muted: false, admin: false, clears: 0 };
 let save = JSON.parse(JSON.stringify(DEF));
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { save = Object.assign(save, s); save.up = Object.assign({}, DEF.up, s.up); } } catch (e) {}
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+/* Native app: mirror the save into Android SharedPreferences (Capacitor Preferences). Android Auto Backup
+   copies those to the player's Google account, so progress comes back after a reinstall. */
+const PREFS = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? C.registerPlugin('Preferences') : null; } catch (e) { return null; } })();
+function persist() { save.ts = Date.now(); const j = JSON.stringify(save); try { localStorage.setItem(KEY, j); } catch (e) {} if (PREFS) PREFS.set({ key: KEY, value: j }).catch(() => {}); }
 const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
 const UPS = [
@@ -759,7 +881,7 @@ function checkStuck() {
   if (G.over || infinite || G.supply > 0) return;
   if (G.orders.every(o => o.done)) return;
   if (findPair() || deliverable() >= 0) return;
-  G.over = true; setTimeout(() => { $('#fMore').disabled = save.coins < 60; ov('fail', true); }, 500);
+  G.over = true; setTimeout(() => { $('#fMore').disabled = save.coins < 60; $('#fAd').hidden = !M.on; $('#fAd').textContent = M.adFree() ? '+6 free crates (ad-free bonus)' : 'Watch an ad: +6 crates'; ov('fail', true); }, 500);
 }
 function hint() {
   const d = deliverable();
@@ -783,7 +905,8 @@ function win() {
   const L = G.L, spare = Math.max(0, G.startSupply - G.cost), used = G.startSupply - G.supply - G.cost;
   const stars = infinite ? 1 : used <= spare * .4 ? 3 : used <= spare * .8 ? 2 : 1;
   const base = Math.round((20 + Math.min(L, 120) * 3) * (1 + .2 * save.up.tips) * (L > 100 ? 1.5 : 1));
-  const coins = Math.round(base * (1 + (stars - 1) * .25));
+  const coins = Math.round(base * (1 + (stars - 1) * .25)) * (M.has('fizz_pass') ? 2 : 1);
+  G.winCoins = coins; save.clears = (save.clears || 0) + 1;
   save.coins += coins; save.stars[L] = Math.max(save.stars[L] || 0, stars);
   save.level = Math.max(save.level, L + 1); persist(); sfx.win();
   const msgs = ['Every customer left happy.', 'The cans flew off the shelf!', 'Benny is grinning ear to ear.', 'Word is spreading about Fizzworks.'];
@@ -791,7 +914,7 @@ function win() {
   $('#wStars').innerHTML = [1, 2, 3].map(s => `<span class="${s <= stars ? 's' : ''}">\u2605</span>`).join('');
   $('#wText').textContent = msgs[L % msgs.length] + (stars < 3 ? ' Use fewer crates for more stars.' : '');
   $('#wCoins').innerHTML = `<i class="coin"></i> +${coins}`;
-  $('#wAd').hidden = !(window.PolarisMoney.enabled && !window.PolarisMoney.adFree());
+  const wd = $('#wDouble'); wd.hidden = !M.on; wd.disabled = false; wd.textContent = M.adFree() ? 'Double coins (ad-free bonus)' : 'Watch an ad: double coins';
   const after = () => {
     if (L <= 100 && L % 10 === 0 && !save.seen.includes('o' + chapOf(L))) {
       const ch = chapOf(L);
@@ -989,27 +1112,55 @@ $('#lClose').onclick = () => { ov('lab', false); home(); };
 $('#bStory').onclick = () => { renderRecap(); ov('recap', true); };
 $('#rClose').onclick = () => ov('recap', false);
 $('#bSound').onclick = toggleSound; $('#pSound').onclick = toggleSound;
+function grant(p) {
+  if (p.coins) save.coins += p.coins;
+  if (p.id === 'starter_pack') { save.coins += 1500; [1, 2].forEach(i => { if (!save.designs.includes(i)) save.designs.push(i); }); }
+  persist(); sfx.win(); toast(p.name + ' added!');
+  if ($('#store').classList.contains('on')) renderStore();
+  if ($('#home').classList.contains('on')) home();
+  $('#gCoins').textContent = save.coins;
+}
+M.setGranter(grant);
+function renderStore() {
+  $('#stCoins').textContent = save.coins; const l = $('#stList'); l.innerHTML = '';
+  M.products.forEach(p => {
+    const own = p.once && M.has(p.id);
+    const tag = p.once ? '<span class="tag">Restorable</span>' : '<span class="tag warn">Need Google Play to Restore</span>';
+    const it = el('div', 'item', `<div class="ic">${p.coins ? '<i class="coin" style="width:36px;height:36px"></i>' : p.id === 'adfree' ? S('<circle cx="50" cy="50" r="38" fill="none" stroke="#ff6fae" stroke-width="9"/><path d="M24 76 L76 24" stroke="#ff6fae" stroke-width="9"/><text x="50" y="60" font-size="26" font-weight="900" text-anchor="middle" fill="#fff" font-family="system-ui">AD</text>') : productCan(p.id === 'fizz_pass' ? 9 : 1, p.id === 'fizz_pass' ? 9 : 1).replace('<svg ', '<svg width="34" height="56" ')}</div><div class="tx"><b>${p.name}</b><small>${p.desc}</small><br>${p.best ? '<span class="tag best">Best value</span> ' : ''}${tag}</div>`);
+    const b = el('button', 'btn ' + (own ? 'alt' : 'gold'), own ? 'Owned' : p.price);
+    b.disabled = own;
+    b.onclick = () => { b.disabled = true; M.buy(p.id).then(ok => { if (!ok) b.disabled = false; renderStore(); }); };
+    it.appendChild(b); l.appendChild(it);
+  });
+}
+$('#bShop').onclick = () => { renderStore(); ov('store', true); };
+$('#stClose').onclick = () => { ov('store', false); home(); };
+$('#stRestore').onclick = () => M.restore().then(n => { toast(n ? 'Purchases restored' : 'Nothing to restore'); renderStore(); });
+if (!M.on) $('#bShop').hidden = true;
 $('#bHow').onclick = () => ov('how', true); $('#howOk').onclick = () => ov('how', false);
 $('#gPause').onclick = () => { if (G) ov('pause', true); };
 $('#pResume').onclick = () => ov('pause', false);
 $('#pRetry').onclick = () => startLevel(G.L);
 $('#pHome').onclick = home;
 $('#gHint').onclick = () => G && !G.over && hint();
-const afterLevel = fn => { const M = window.PolarisMoney; (M.enabled && !M.adFree() ? M.showBreakAd() : Promise.resolve()).then(fn); };
+// a short ad after every 3rd cleared level (never for ad-free players)
+const afterLevel = fn => { const due = G && G.over && !G.adDone && save.clears > 0 && save.clears % 3 === 0; if (G) G.adDone = true; (due ? M.breakAd() : Promise.resolve()).then(fn); };
+$('#wDouble').onclick = () => { const b = $('#wDouble'); b.disabled = true; M.reward().then(ok => { if (!ok) { b.disabled = false; toast('Watch the whole ad to get the reward'); return; } save.coins += G.winCoins; persist(); $('#wCoins').innerHTML = `<i class="coin"></i> +${G.winCoins * 2}`; b.hidden = true; sfx.win(); }); };
+$('#fAd').onclick = () => M.reward().then(ok => { if (!ok) { toast('Watch the whole ad to get the reward'); return; } G.supply += 6; G.over = false; ov('fail', false); renderHud(); });
 $('#wNext').onclick = () => afterLevel(() => { ov('win', false); play(save.level); });
 $('#wHome').onclick = () => afterLevel(home);
-$('#wNoAds').onclick = () => window.PolarisMoney.buyAdFree().then(ok => { if (ok) $('#wAd').hidden = true; });
 $('#fRetry').onclick = () => startLevel(G.L);
 $('#fHome').onclick = home;
 $('#fMore').onclick = () => { if (save.coins < 60) return; save.coins -= 60; persist(); G.supply += 6; G.over = false; ov('fail', false); renderHud(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && $('#game').classList.contains('on')) ov('pause', true); });
 
-/* admin / testing: tap the "Polaris Puzzle" label 5 times fast, or open with #admin */
+/* admin / testing: tap the game title 5 times fast, or open with #admin */
 let taps = [];
-$('#brandk').addEventListener('click', () => { const t = Date.now(); taps = taps.filter(x => t - x < 1500); taps.push(t); if (taps.length >= 5) { taps = []; openAdmin(); } });
-function openAdmin() { $('#aLvl').value = save.level; ov('admin', true); }
+$('#brandk').addEventListener('click', () => { if (CFG.RELEASE) return; const t = Date.now(); taps = taps.filter(x => t - x < 1500); taps.push(t); if (taps.length >= 5) { taps = []; openAdmin(); } });
+function openAdmin() { if (CFG.RELEASE) return; $('#aLvl').value = save.level; ov('admin', true); }
 $('#aClose').onclick = () => { ov('admin', false); home(); };
 $('#aGo').onclick = () => { const v = Math.max(1, Math.min(200, +$('#aLvl').value || 1)); save.level = v; for (let c = 1; c <= chapOf(v); c++) { if (!save.seen.includes('i' + c) && (c - 1) * 10 + 1 < v) save.seen.push('i' + c); } persist(); ov('admin', false); home(); };
+$('#aBuys').onclick = () => { M.resetTest(); toast('Test purchases cleared'); };
 $('#aCoins').onclick = () => { save.coins += 1000; persist(); toast('+1000 coins'); };
 $('#aAll').onclick = () => { save.flavors = FLAVORS.map((_, i) => i); save.designs = DESIGNS.map((_, i) => i); persist(); toast('Everything unlocked'); };
 $('#aInf').onclick = () => { if (!G) { toast('Start a level first, then open the panel from Pause > Home... or use #admin'); return; } infinite = true; ov('admin', false); renderHud(); };
@@ -1023,6 +1174,21 @@ if (/\/games\//.test(location.pathname)) {
 }
 home();
 if (location.hash === '#admin') openAdmin();
+// Native app: bring back a save from Android backup when local storage is empty (fresh install)
+if (PREFS) PREFS.get({ key: KEY }).then(r => {
+  if (!r || !r.value) { persist(); return; }
+  try { const s = JSON.parse(r.value); if (!localStorage.getItem(KEY) || (s.ts || 0) > (save.ts || 0)) { save = Object.assign(JSON.parse(JSON.stringify(DEF)), s); save.up = Object.assign({}, DEF.up, s.up); persist(); if ($('#home').classList.contains('on')) home(); } } catch (e) {}
+}).catch(() => {});
+// Android back button: close a panel, pause a level, or go back to the hub
+try {
+  const C = window.Capacitor;
+  if (C && C.isNativePlatform && C.isNativePlatform()) C.registerPlugin('App').addListener('backButton', () => {
+    const open = [...document.querySelectorAll('.ov.on')].pop();
+    if (open) { if (open.id === 'pause') ov('pause', false); else if (['shop', 'lab', 'store', 'recap', 'how', 'admin'].includes(open.id)) { ov(open.id, false); home(); } return; }
+    if ($('#game').classList.contains('on')) { ov('pause', true); return; }
+    location.href = '../index.html';
+  });
+} catch (e) {}
 window.__fizz = { get G() { return G; }, save: () => save, startLevel, genLevel, moveItem, deliver, spawn };
 })();
 </script>

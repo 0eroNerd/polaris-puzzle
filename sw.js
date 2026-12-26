@@ -1,7 +1,7 @@
 // Polaris Puzzle offline support. Change VERSION whenever you add or update a game.
-const VERSION = 'polaris-puzzle-v3';
+const VERSION = 'polaris-puzzle-v4';
 const FILES = ['./', './index.html', './privacy.html', './manifest.json',
-  './games/fizzworks.html',
+  './games/fizzworks.html', './games/second-gear.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
