@@ -664,7 +664,7 @@ const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 
 const UPS = [
   { k: 'crate', name: 'Bigger crates', d: '+2 supply crates every level', max: 5, cost: [80, 200, 400, 700, 1100] },
-  { k: 'fresh', name: 'Fresh picks', d: '+6% chance a crate gives a level 2 item', max: 5, cost: [120, 280, 500, 850, 1300] },
+  { k: 'fresh', name: 'Fresh picks', d: 'A level 2 item every 17, 8, 6, 4, then 3 crates', max: 5, cost: [120, 280, 500, 850, 1300] },
   { k: 'tips', name: 'Tip jar', d: '+20% coins from every level', max: 5, cost: [100, 240, 450, 750, 1200] },
   { k: 'head', name: 'Head start', d: '+1 free level 2 item at the start of every level', max: 3, cost: [150, 400, 900] }
 ];
@@ -820,7 +820,7 @@ function spawn(c, btn) {
   e.sort((a, b) => b - a);
   const lowest = e.filter(i => Math.floor(i / COLS) === Math.floor(e[0] / COLS));
   const i = lowest[Math.random() * lowest.length | 0];
-  const t = Math.random() < save.up.fresh * .06 ? 2 : 1;
+  const nth = [0, 17, 8, 6, 4, 3][save.up.fresh]; G.fk = (G.fk | 0) + 1; const t = nth && G.fk % nth === 0 ? 2 : 1;
   G.board[i] = { c, t }; if (!infinite) G.supply--;
   if (sel >= 0) { sel = -1; renderBoard(); }
   renderCell(i, 'drop'); renderHud(); sfx.drop(); updateTip(); checkStuck();

@@ -519,7 +519,7 @@ function persist() { save.ts = Date.now(); const j = JSON.stringify(save); try {
 const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
 const UPS = [
   { k: 'bag', name: 'Scrap bag', d: 'Start each day with 10 more scrap', max: 5, cost: [80, 200, 400, 700, 1100] },
-  { k: 'luck', name: "Dot's lucky wrench", d: '+6% chance a crate builds one tier higher', max: 5, cost: [120, 280, 500, 850, 1300] },
+  { k: 'luck', name: "Dot's trusty wrench", d: 'One tier higher every 17, 8, 6, 4, then 3 crates', max: 5, cost: [120, 280, 500, 850, 1300] },
   { k: 'eye', name: 'Steady aim', d: '+8% damage from every gun', max: 5, cost: [120, 300, 550, 900, 1400] },
   { k: 'wall', name: 'Stronger wall', d: '+1 camp heart', max: 2, cost: [400, 1200] },
   { k: 'tips', name: 'Trading post', d: '+20% coins from every day', max: 5, cost: [100, 240, 450, 750, 1200] }
@@ -802,7 +802,8 @@ function spawn(c, btn) {
   if (G.scrap < COST) return no('Not enough scrap. Hunt to earn more');
   let i = -1; for (let j = NB - 1; j >= 0; j--) if (!G.cells[j]) { i = j; break; }
   if (i < 0) return no('Rack full! Merge guns or scrap one');
-  G.scrap -= COST; G.cells[i] = { c, t: Math.min(MAXT, G.tier + (Math.random() < save.up.luck * .06 ? 1 : 0)) }; note(G.cells[i]);
+  G.scrap -= COST; G.made = (G.made | 0) + 1; const nth = [0, 17, 8, 6, 4, 3][save.up.luck];
+  G.cells[i] = { c, t: Math.min(MAXT, G.tier + (nth && G.made % nth === 0 ? 1 : 0)) }; note(G.cells[i]);
   if (sel >= 0) { const s = sel; sel = -1; renderCell(s); }
   renderCell(i, 'drop'); renderHud(); sfx.drop(); updateTip();
 }
