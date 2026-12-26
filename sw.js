@@ -1,5 +1,5 @@
 // Polaris Puzzle offline support. Change VERSION whenever you add or update a game.
-const VERSION = 'polaris-puzzle-v1';
+const VERSION = 'polaris-puzzle-v2';
 const FILES = ['./', './index.html', './privacy.html', './manifest.json',
   './games/fizzworks.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
