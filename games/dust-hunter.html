@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Dust Hunter - Polaris Puzzle</title>
+<meta name="claude:search" content="Dust Hunter is a mobile merge game with a story. Players build cartoon scrap guns, merge matching pairs into stronger ones, and equip three of them to hunt mutant creatures for food before the hunger bar runs out. Days, bosses, trophies, upgrades and gun paints in a sunburnt post-apocalyptic wasteland, like a merge-2 game crossed with a lane shooter.">
+<meta name="theme-color" content="#2b1420">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{color-scheme:dark;--ink:#fff3df;--dim:#d8b9a4;--sun:#ff9d45;--bone:#ffe3b0;--glow:#8df29a;--red:#ff6452;--gold:#ffcf56;--deep:#2b1420;--panel:#431f2b;--line:#7a4141;--out:#24101a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--deep);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+h1,h2,h3,.big{font-family:Impact,"Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-weight:900;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center}
+.scr.on{display:flex}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:8px 18px;border-radius:12px;font-weight:800;font-size:17px;background:#ff8a3c;color:#2b1010;border:3px solid var(--out);box-shadow:inset 0 -4px 0 #d35f1c,0 3px 0 var(--out)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #d35f1c}
+.btn.alt{background:#6b3540;color:var(--ink);box-shadow:inset 0 -4px 0 #522630,0 3px 0 var(--out)}
+.btn.gold{background:var(--gold);color:#3a2100;box-shadow:inset 0 -4px 0 #d99a1d,0 3px 0 var(--out)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib{width:46px;height:46px;border-radius:12px;background:#6b3540;border:3px solid var(--out);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none}
+svg{display:block}
+.coin{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c7,#ffd25a 40%,#d48a00);border:2px solid #7a4a00;flex:none}
+.nut{display:inline-block;width:18px;height:18px;flex:none;background:#c9d3d6;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.pill{background:rgba(36,16,26,.78);border-radius:999px;padding:4px 12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+/* home */
+#home{background:#2b1420}
+#poster{position:absolute;inset:0;width:100%;height:100%}
+.hometop{position:relative;width:min(100%,520px);padding:max(14px,env(safe-area-inset-top)) 16px 0;text-align:center}
+.brandk{color:#fff3df;-webkit-text-stroke:4px #24101a;paint-order:stroke fill;font-weight:800;font-size:14px;margin:0;min-height:26px}
+#home h1{margin:0;font-size:clamp(54px,17vw,86px);line-height:.92;color:#fff3df;-webkit-text-stroke:3px var(--out);paint-order:stroke fill;text-shadow:0 5px 0 var(--out)}
+.sub{margin:8px 0 0;font-weight:800;color:#fff3df;-webkit-text-stroke:4px #24101a;paint-order:stroke fill}
+.homebot{position:relative;margin-top:auto;width:min(100%,520px);padding:0 16px max(14px,env(safe-area-inset-bottom));display:grid;gap:9px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chap{text-align:center;font-size:14px;margin:0;color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row .btn{padding:6px;font-size:15px;min-height:46px}
+#bPlay{min-height:60px;font-size:22px}
+.hub{color:var(--bone);font-weight:700;text-align:center;min-height:36px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.tm{margin:0;text-align:center;font-size:13px;line-height:1.3;color:var(--dim)}
+/* game */
+#game{gap:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.hunt{position:relative;width:100%;flex:1 1 0;min-height:130px;max-height:46dvh}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 0;display:flex;align-items:center;gap:8px;pointer-events:none;max-width:620px;margin:auto}
+.hud>*{pointer-events:auto}
+.lvl{flex:1;font-weight:900;font-size:18px;line-height:1.1;text-shadow:0 1px 0 var(--out),0 0 4px var(--out)}
+.lvl small{display:block;font-size:13px;font-weight:700}
+.goal{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-weight:800;font-size:14px;padding:0 10px;pointer-events:none}
+.goal span{display:inline-block;background:rgba(36,16,26,.82);padding:3px 12px;border-radius:10px}
+.goal span:empty{display:none}
+.wrap{width:min(100%,470px,calc((100dvh - 350px)*1.25));min-width:min(100%,290px);padding:0 8px;display:flex;flex-direction:column;gap:6px}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.bar{height:22px;border-radius:8px;background:var(--out);position:relative;overflow:hidden;border:2px solid var(--out)}
+.bar i{position:absolute;inset:0;width:100%;background:#7ed957;transform-origin:left;border-radius:6px}
+.bar.low i{background:var(--red)}
+.bar b{position:absolute;inset:0;display:flex;align-items:center;padding-left:8px;font-size:13px;color:#fff;text-shadow:0 1px 1px #000}
+.hearts{display:flex;gap:2px}.hearts svg{width:20px;height:20px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot{height:58px;background:#1f3b3b;border:3px solid var(--out);box-shadow:inset 0 0 0 2px #4b8a7d;border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#a5d6c5;text-align:center;line-height:1.15}
+.slot.lock{background:#3a2029;box-shadow:none;color:#a98276}
+.slot .tile{inset:2px;background:none!important;box-shadow:none}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;border-radius:14px;background:#5a2d33;border:3px solid var(--out)}
+.cell{aspect-ratio:1;border-radius:9px;background:#3b1c26;position:relative}
+.sel{outline:3px solid #fff;outline-offset:-2px}
+.hot{outline:3px solid var(--glow);outline-offset:-2px}
+.tile{position:absolute;inset:2px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--tb)}
+.tile svg{width:96%;height:88%}
+.tile b{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 1px #000,0 0 3px #000}
+.from .tile{opacity:.25}
+.drop .tile{animation:drop .22s ease-out}.pop .tile{animation:pop .32s ease-out}.hint .tile{animation:hint .6s ease-in-out 3}
+@keyframes drop{from{transform:scale(.2);opacity:0}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}}
+@keyframes hint{50%{transform:scale(1.15) rotate(-6deg)}}
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-65%) scale(1.15)}
+.ghost .tile{position:static;width:100%;height:100%}
+.supply{display:flex;gap:6px}
+.crate{flex:1;min-height:60px;border-radius:12px;background:#b9713a;border:3px solid var(--out);box-shadow:inset 0 -5px 0 #8d4f22,inset 0 0 0 2px #dc9a5c;font-weight:900;font-size:14px;color:#fff4dc;text-shadow:0 1px 0 #4e2c0e;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:0 2px 4px}
+.crate svg{width:46px;height:28px}
+.crate:active{transform:translateY(2px)}
+.crate.dry{filter:saturate(.35) brightness(.75)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bin{width:62px;flex:none;border-radius:12px;background:#3a2029;border:3px dashed #a5564f;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;font-weight:800;color:#ffb8a6}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(24,8,16,.74);padding:14px}
+.ov.on{display:flex}
+.card{background:var(--panel);border:4px solid var(--out);box-shadow:inset 0 0 0 2px var(--line);border-radius:18px;padding:18px;width:min(100%,430px);max-height:92dvh;overflow-y:auto;text-align:center;touch-action:pan-y}
+.card h2{margin:0 0 4px;font-size:32px;line-height:1.05}
+.card p{margin:6px 0;color:var(--dim)}
+.btns{display:grid;gap:9px;margin-top:14px}
+.stars{font-size:44px;letter-spacing:6px;line-height:1.1;color:#6b3540}.stars .s{color:var(--gold)}
+.howto{text-align:left;margin:10px 0;padding-left:20px}.howto li{margin:6px 0}
+#story .card{text-align:left}
+.speaker{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.speaker .face{width:84px;height:84px;flex:none;border-radius:14px;overflow:hidden;background:#d9764a;border:3px solid var(--out)}
+.speaker h3{margin:0;font-size:24px;line-height:1.1}.speaker span{color:var(--dim);font-size:14px;font-weight:700}
+.line{font-size:18px;min-height:104px}
+.chtitle{text-align:center;color:var(--gold);font-weight:800;font-size:15px;margin-bottom:10px}
+.unlock{display:flex;align-items:center;gap:12px;background:#5e2c35;border-radius:14px;padding:10px}.unlock svg{width:84px;flex:none}
+.list{display:grid;gap:8px;margin-top:10px;text-align:left}
+.item{display:flex;align-items:center;gap:10px;background:#57293433;background:#572934;border-radius:14px;padding:10px}
+.item .ic{width:56px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}.item .ic svg{width:100%;height:100%}
+.item .tx{flex:1}.item .tx b{display:block}.item .tx small{color:var(--dim);font-size:13px}
+.item .btn{min-height:44px;padding:4px 12px;font-size:15px}
+.tag{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;border-radius:999px;padding:0 8px;background:#2f4a35;color:var(--glow)}.tag.warn{background:#6e3a1f;color:#ffc79a}.tag.best{background:#6a4a10;color:var(--gold)}
+.pips{display:flex;gap:3px;margin-top:4px}.pips i{width:14px;height:7px;border-radius:3px;background:#371820}.pips i.f{background:var(--glow)}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs button{flex:1;min-height:44px;border-radius:10px;background:#572934;font-weight:800}.tabs button.on{background:var(--sun);color:#2b1010}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
+.gi{border-radius:12px;background:#572934;border:3px solid transparent;padding:6px 4px;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:700;gap:2px;line-height:1.2}
+.gi.on{border-color:var(--glow)}.gi.lock{opacity:.55}.gi svg{width:84px;height:54px}
+.toast{position:fixed;left:50%;top:32%;transform:translateX(-50%);background:var(--out);border:2px solid var(--line);padding:9px 16px;border-radius:12px;font-weight:800;z-index:130;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;width:max-content;max-width:90vw}
+.toast.on{opacity:1}
+#admin input{width:80px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--out);color:#fff;font:inherit;padding:0 8px}
+@media (max-width:375px){.row .btn{font-size:14px;padding:6px 2px}}
+@media (max-height:640px){#home h1{font-size:44px}.slot{height:48px}.crate{min-height:52px}.sub{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="home" class="scr on">
+  <canvas id="poster" aria-hidden="true"></canvas>
+  <div class="hometop">
+    <p class="brandk" id="brandk">Polaris Puzzle</p>
+    <h1>Dust Hunter</h1>
+    <p class="sub">Merge scrap guns. Hunt. Stay fed.</p>
+  </div>
+  <div class="homebot">
+    <div class="stats">
+      <span class="pill"><i class="coin"></i><span id="hCoins">0</span></span>
+      <span class="pill"><span id="hHunted">0</span> hunted</span>
+      <span class="pill">&#9733; <span id="hStars">0</span></span>
+    </div>
+    <p class="chap" id="hChap"></p>
+    <button class="btn" id="bPlay">Hunt: day 1</button>
+    <div class="row"><button class="btn alt" id="bUp">Camp</button><button class="btn alt" id="bLab">Guns</button><button class="btn gold" id="bShop">Shop</button></div>
+    <div class="row"><button class="btn alt" id="bStory">Story</button><button class="btn alt" id="bHow">How to play</button><button class="btn alt" id="bSound">Sound: on</button></div>
+    <a class="hub" id="hubLink" href="../index.html" hidden>All Polaris Puzzle games</a>
+    <p class="tm">POLARISVS&trade; and PVS&trade; are trademarks of Polaris Virtual Solutions LLC.</p>
+  </div>
+</section>
+
+<section id="game" class="scr">
+  <div class="hunt" id="hunt">
+    <canvas id="cv" aria-label="Hunting ground. Tap a creature to focus fire."></canvas>
+    <div class="hud">
+      <button class="ib" id="gPause" aria-label="Pause">II</button>
+      <div class="lvl"><span id="gLvl"></span><small id="gChap"></small></div>
+      <span class="pill" id="gGoal"></span>
+      <button class="ib" id="gHint" aria-label="Hint">?</button>
+    </div>
+    <div class="goal"><span id="tip"></span></div>
+  </div>
+  <div class="wrap">
+    <div class="bars">
+      <div class="bar" id="food"><i></i><b>Food</b></div>
+      <div class="hearts" id="hearts" aria-label="Camp hearts"></div>
+      <span class="pill" title="Scrap"><i class="nut"></i><span id="sScrap">0</span></span>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="board" id="board"></div>
+    <div class="supply" id="supply"></div>
+  </div>
+</section>
+
+<div class="ov" id="pause"><div class="card">
+  <h2>Paused</h2>
+  <div class="btns"><button class="btn" id="pResume">Resume</button>
+    <div class="row"><button class="btn alt" id="pRetry">Restart</button><button class="btn alt" id="pSound">Sound: on</button><button class="btn alt" id="pHome">Home</button></div></div>
+  <h3 style="margin:16px 0 0;text-align:left;font-size:20px">How to play</h3>
+  <ol class="howto" id="howList"></ol>
+</div></div>
+<div class="ov" id="how"><div class="card"><h2>How to play</h2><ol class="howto" id="howList2"></ol><div class="btns"><button class="btn" id="howOk">Got it</button></div></div></div>
+<div class="ov" id="win"><div class="card">
+  <h2 id="wTitle"></h2><div class="stars" id="wStars"></div><p id="wText"></p>
+  <p style="font-size:24px;font-weight:900;color:var(--gold);display:flex;gap:8px;justify-content:center;align-items:center" id="wCoins"></p>
+  <div class="btns"><button class="btn gold" id="wDouble" hidden></button><button class="btn" id="wNext">Next day</button><button class="btn alt" id="wHome">Back to camp</button></div>
+</div></div>
+<div class="ov" id="fail"><div class="card">
+  <h2 id="fTitle"></h2><p id="fText"></p>
+  <div class="btns"><button class="btn gold" id="fAd" hidden></button><button class="btn gold" id="fMore">Second wind for 60 coins</button><button class="btn" id="fRetry">Try the day again</button><button class="btn alt" id="fHome">Back to camp</button></div>
+</div></div>
+<div class="ov" id="story"><div class="card">
+  <div class="chtitle" id="sChap"></div>
+  <div class="speaker"><div class="face" id="sFace"></div><div><h3 id="sName"></h3><span id="sRole"></span></div></div>
+  <div class="line" id="sLine"></div><div id="sUnlock"></div>
+  <div class="btns"><button class="btn" id="sNext">Next</button><button class="btn alt" id="sSkip">Skip story</button></div>
+</div></div>
+<div class="ov" id="shop"><div class="card"><h2>Camp upgrades</h2><p>Every coin makes the next hunt easier.</p><span class="pill"><i class="coin"></i><span id="uCoins">0</span></span><div class="list" id="uList"></div><div class="btns"><button class="btn alt" id="uClose">Done</button></div></div></div>
+<div class="ov" id="store"><div class="card"><h2>Shop</h2><p>Every purchase helps us make more games.</p><span class="pill"><i class="coin"></i><span id="stCoins">0</span></span><div class="list" id="stList"></div>
+  <p style="font-size:14px">One-time items come back if you reinstall (tap Restore purchases). Coin packs are used up and can't be restored after an uninstall.</p>
+  <div class="btns"><button class="btn alt" id="stRestore">Restore purchases</button><button class="btn alt" id="stClose">Done</button></div></div></div>
+<div class="ov" id="lab"><div class="card"><h2>Gun rack</h2><span class="pill"><i class="coin"></i><span id="lCoins">0</span></span>
+  <div class="tabs"><button id="tG" class="on">Guns</button><button id="tP">Paints</button><button id="tT">Trophies</button></div>
+  <p id="lNote"></p><div class="grid" id="lGrid"></div><div class="btns"><button class="btn alt" id="lClose">Done</button></div></div></div>
+<div class="ov" id="recap"><div class="card"><h2>Story so far</h2><div class="list" id="rList"></div><div class="btns"><button class="btn alt" id="rClose">Close</button></div></div></div>
+<div class="ov" id="admin"><div class="card"><h2>Test panel</h2><div class="list">
+  <div class="item"><span class="tx">Jump to day</span><input id="aLvl" type="number" min="1" max="300" value="1"><button class="btn" id="aGo">Go</button></div>
+  <div class="item"><span class="tx">Coins</span><button class="btn" id="aCoins">+1000</button></div>
+  <div class="item"><span class="tx">Unlock all guns, paints and trophies</span><button class="btn" id="aAll">Unlock</button></div>
+  <div class="item"><span class="tx">Clear test purchases</span><button class="btn alt" id="aBuys">Clear</button></div>
+  <div class="item"><span class="tx">Erase all progress</span><button class="btn alt" id="aReset">Reset</button></div>
+</div><div class="btns"><button class="btn alt" id="aClose">Close</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* Ads and purchases.
+   MODE 'test': in-page fake ads and a fake checkout (web preview, nothing is charged).
+   In the Android app the native provider is used: AdMob ads + Google Play Billing (cordova-plugin-purchase).
+   MODE 'off': no ads, no store.  RELEASE true hides the test panel. */
+window.POLARIS_CFG = { MODE: 'off', RELEASE: true,
+  // AdMob ad unit ids for the Android app. Empty = Google's test ads.
+  ADMOB: { rewarded: 'ca-app-pub-7447312278944386/8974311075', interstitial: 'ca-app-pub-7447312278944386/9372932170' } };
+window.PolarisMoney = (() => {
+  const CFG = window.POLARIS_CFG, KEY = 'polaris-puzzle-owned';
+  const PRODUCTS = [
+    { id: 'adfree', name: 'Ad-free forever', price: '$4.99', once: true, desc: 'No more ads between days, and every ad reward is yours without watching a video.' },
+    { id: 'hunter_pack', name: 'Hunter Pack', price: '$1.99', once: true, best: true, desc: '1,500 coins plus the Road sign and Sunset gun paints.' },
+    { id: 'hunter_pass', name: 'Hunter Pass', price: '$2.99', once: true, desc: 'Double coins from every day you finish, forever.' },
+    { id: 'coins_1000', name: '1,000 coins', price: '$0.99', coins: 1000, desc: 'A pocketful of coins.' },
+    { id: 'coins_6000', name: '6,000 coins', price: '$4.99', coins: 6000, desc: 'A full backpack. 20% bonus coins.' },
+    { id: 'coins_14000', name: '14,000 coins', price: '$9.99', coins: 14000, desc: 'A buried chest. 40% bonus coins.' } ];
+  let owned = {}; try { owned = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const saveOwned = () => { try { localStorage.setItem(KEY, JSON.stringify(owned)); } catch (e) {} };
+  const has = id => !!owned[id] || !!(native.store && native.owns(id));
+
+  function overlay(html) { const d = document.createElement('div'); d.className = 'ov on'; d.style.zIndex = 120; d.innerHTML = `<div class="card">${html}</div>`; document.body.appendChild(d); return d; }
+  const test = {
+    ad(kind) {
+      return new Promise(res => {
+        let n = kind === 'reward' ? 5 : 3;
+        const d = overlay(`<p style="color:var(--sun);font-weight:800">Test ad</p><h2>Ad playing</h2><p>Real ads show here in the Play version. <b id="moN">${n}</b></p><div class="btns"><button class="btn alt" id="moX">Close</button></div>`);
+        const tick = setInterval(() => { n--; const b = d.querySelector('#moN'); if (b) b.textContent = n > 0 ? n : 'Done'; if (n <= 0) clearInterval(tick); }, 1000);
+        d.querySelector('#moX').onclick = () => { clearInterval(tick); d.remove(); res(n <= 0); };
+      });
+    },
+    buy(p) {
+      return new Promise(res => {
+        const d = overlay(`<p style="color:var(--sun);font-weight:800">Test purchase</p><h2>${p.name}</h2><p>${p.price}. This is a test, no money is charged.</p><div class="btns"><button class="btn gold" id="moB">Buy</button><button class="btn alt" id="moC">Cancel</button></div>`);
+        d.querySelector('#moB').onclick = () => { d.remove(); res(true); };
+        d.querySelector('#moC').onclick = () => { d.remove(); res(false); };
+      });
+    },
+    restore() { return Promise.resolve([]); }
+  };
+  const TEST_IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' };
+  const native = {
+    A: null, store: null, wait: {}, late: null,
+    async init() {
+      const Cap = window.Capacitor;
+      try { this.A = Cap.registerPlugin('AdMob'); } catch (e) {}
+      if (this.A) {
+        try { const ci = await this.A.requestConsentInfo(); if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') await this.A.showConsentForm(); } catch (e) {}
+        try { await this.A.initialize({ initializeForTesting: !CFG.ADMOB.rewarded, tagForChildDirectedTreatment: false, tagForUnderAgeOfConsent: false, maxAdContentRating: 'Teen' }); } catch (e) {}
+      }
+      const startBilling = () => {
+        const S = window.CdvPurchase; if (!S) return; const { store, ProductType, Platform } = S; this.store = store;
+        store.register(PRODUCTS.map(p => ({ id: p.id, type: p.once ? ProductType.NON_CONSUMABLE : ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY })));
+        store.when()
+          .productUpdated(pr => { const p = PRODUCTS.find(x => x.id === pr.id); if (p && pr.pricing) p.price = pr.pricing.price; })
+          .approved(t => { for (const pr of t.products) { const w = this.wait[pr.id]; if (w) { delete this.wait[pr.id]; w(true); } else if (this.late) this.late(pr.id); } t.finish(); });
+        store.initialize([Platform.GOOGLE_PLAY]);
+      };
+      if (window.CdvPurchase) startBilling(); else document.addEventListener('deviceready', startBilling, false);
+    },
+    ad(kind) {
+      const A = this.A; if (!A) return Promise.resolve(kind !== 'reward');
+      const reward = kind === 'reward', id = (reward ? CFG.ADMOB.rewarded : CFG.ADMOB.interstitial) || (reward ? TEST_IDS.rewarded : TEST_IDS.interstitial);
+      return new Promise(async res => {
+        const hs = []; let earned = false, done = false;
+        const end = v => { if (done) return; done = true; hs.forEach(h => h.remove && h.remove()); res(v); };
+        try {
+          if (reward) {
+            hs.push(await A.addListener('onRewardedVideoAdReward', () => { earned = true; }));
+            hs.push(await A.addListener('onRewardedVideoAdDismissed', () => end(earned)));
+            hs.push(await A.addListener('onRewardedVideoAdFailedToShow', () => end(false)));
+            await A.prepareRewardVideoAd({ adId: id, isTesting: !CFG.ADMOB.rewarded });
+            await A.showRewardVideoAd();
+          } else {
+            hs.push(await A.addListener('interstitialAdDismissed', () => end(true)));
+            hs.push(await A.addListener('interstitialAdFailedToShow', () => end(true)));
+            await A.prepareInterstitial({ adId: id, isTesting: !CFG.ADMOB.interstitial });
+            await A.showInterstitial();
+          }
+        } catch (e) { end(!reward); }
+      });
+    },
+    buy(p) {
+      const st = this.store; if (!st) return Promise.resolve(false);
+      const pr = st.get(p.id), offer = pr && pr.getOffer(); if (!offer) return Promise.resolve(false);
+      return new Promise(res => { this.wait[p.id] = res; st.order(offer).then(err => { if (err && this.wait[p.id]) { delete this.wait[p.id]; res(false); } }); });
+    },
+    async restore() { const st = this.store; if (!st) return []; await st.restorePurchases(); return PRODUCTS.filter(p => p.once && st.owned(p.id)).map(p => p.id); },
+    owns(id) { return !!(this.store && this.store.owned(id)); }
+  };
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const P = isNative ? native : test;
+  const on = CFG.MODE !== 'off';
+  if (on && isNative) native.init();
+  let granter = null;
+  native.late = id => { const p = PRODUCTS.find(x => x.id === id); if (!p) return; if (p.once) { if (owned[id]) return; owned[id] = 1; saveOwned(); } granter && granter(p); };
+  return {
+    on, native: isNative, products: PRODUCTS, has, setGranter(g) { granter = g; },
+    adFree: () => has('adfree'),
+    // hide items Google Play is not selling yet
+    canSell: id => { if (!isNative) return true; try { const pr = native.store && native.store.get(id); return !!(pr && pr.getOffer()); } catch (e) { return false; } },
+    // Resolves true when the player earned the reward. Ad-free players get it without a video.
+    reward() { if (!on) return Promise.resolve(false); if (has('adfree')) return Promise.resolve(true); return P.ad('reward'); },
+    breakAd() { if (!on || has('adfree')) return Promise.resolve(); return P.ad('next').then(() => {}); },
+    async buy(id) {
+      const p = PRODUCTS.find(x => x.id === id); if (!p || !on || (p.once && has(id))) return false;
+      const ok = await P.buy(p); if (!ok) return false;
+      if (p.once) { owned[id] = 1; saveOwned(); }
+      granter && granter(p); return true;
+    },
+    async restore() { const ids = await P.restore(); for (const id of ids) { const p = PRODUCTS.find(x => x.id === id); if (p && p.once && !owned[id]) { owned[id] = 1; granter && granter(p); } } saveOwned(); return ids.length; },
+    resetTest() { owned = {}; saveOwned(); }
+  };
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const COLS = 5, ROWS = 4, NB = COLS * ROWS, N = NB + 3, MAXT = 8, M = window.PolarisMoney, CFG = window.POLARIS_CFG;
+const OUT = '#24101a';
+
+/* ================= guns =================
+   All made-up scrap contraptions, drawn from parts. b: barrels [y, length, width], body [w, h],
+   x: extra parts. Palette comes from the tier, or from the chosen paint. */
+const CHAINS = {
+  quick: { name: 'Quick', role: 'Fast shots at the nearest creature', guns: [
+    ['Tin Popper', { b: [[34, 26, 9]], body: [30, 18], x: ['can'] }],
+    ['Nail Spitter', { b: [[32, 34, 7]], body: [34, 20], x: ['nails'] }],
+    ['Twin Popper', { b: [[29, 34, 7], [39, 34, 7]], body: [34, 24], x: ['can'] }],
+    ['Rivet Rattler', { b: [[34, 40, 10]], body: [40, 22], x: ['drum', 'vents'] }],
+    ['Can Chopper', { b: [[30, 42, 8], [40, 38, 8]], body: [42, 26], x: ['drum', 'fin'] }],
+    ['Hornet', { b: [[34, 44, 9]], body: [44, 24], x: ['wings', 'coil', 'mag'] }],
+    ['Dust Devil', { b: [[27, 44, 7], [35, 48, 7], [43, 44, 7]], body: [42, 30], x: ['drum', 'ring'] }],
+    ['Thunder Organ', { b: [[23, 40, 6], [31, 46, 6], [39, 50, 6], [47, 46, 6]], body: [44, 36], x: ['ring', 'bolt', 'drum'] }] ] },
+  scatter: { name: 'Scatter', role: 'Short range, hits up to three at once', guns: [
+    ['Pipe Blaster', { b: [[34, 28, 14]], body: [28, 18], x: ['bell'] }],
+    ['Stub Boomer', { b: [[34, 30, 18]], body: [30, 22], x: ['tape'] }],
+    ['Fork Flinger', { b: [[34, 34, 16]], body: [34, 22], x: ['forks'] }],
+    ['Twin Boomer', { b: [[28, 36, 13], [42, 36, 13]], body: [34, 28], x: ['tape'] }],
+    ['Junk Cannon', { b: [[34, 36, 24]], body: [36, 30], x: ['hopper'] }],
+    ['Road Roarer', { b: [[34, 42, 20]], body: [40, 28], x: ['pipes', 'bell'] }],
+    ['Magma Maw', { b: [[34, 40, 26]], body: [40, 32], x: ['teeth', 'tank'] }],
+    ['Doom Trumpet', { b: [[34, 44, 18]], body: [40, 30], x: ['horn', 'tank', 'ring'] }] ] },
+  long: { name: 'Long', role: 'Slow, huge hits on the toughest creature', guns: [
+    ['Slingbolt', { b: [[34, 48, 5]], body: [26, 14], x: ['bow'] }],
+    ['Rebar Rifle', { b: [[34, 54, 6]], body: [30, 16], x: ['tape'] }],
+    ['Broom Scope', { b: [[34, 58, 6]], body: [30, 16], x: ['scope'] }],
+    ['Crank Rifle', { b: [[34, 58, 8]], body: [34, 18], x: ['scope', 'crank'] }],
+    ['Longhorn', { b: [[34, 62, 8]], body: [34, 20], x: ['scope', 'horns'] }],
+    ['Rail Needle', { b: [[30, 62, 5], [39, 62, 5]], body: [36, 24], x: ['coil', 'scope'] }],
+    ['Storm Lance', { b: [[34, 64, 9]], body: [36, 24], x: ['coil', 'bolt', 'scope'] }],
+    ['Sun Piercer', { b: [[28, 60, 5], [34, 68, 7], [40, 60, 5]], body: [38, 26], x: ['sun', 'scope', 'ring'] }] ] }
+};
+const CK = Object.keys(CHAINS);
+// [metal light, metal dark, body, accent, tile background]
+const TIER = [
+  ['#d8b48f', '#a3683f', '#b5562f', '#f0c48a', '#6d5348'],
+  ['#dfe5e2', '#9aa7a4', '#5f8d8a', '#ffcf56', '#3f6a60'],
+  ['#f2c29a', '#c97b46', '#2f7f8f', '#ffe3b0', '#2c6a80'],
+  ['#e3e8ee', '#8f9db0', '#d0483c', '#ffcf56', '#3d5da8'],
+  ['#d6dde6', '#7c8aa3', '#5b8c3a', '#ff9d45', '#6b4aa6'],
+  ['#ffe9a6', '#d99a1d', '#343a52', '#5be0d0', '#a83f77'],
+  ['#ffd0bd', '#e0573c', '#472042', '#8df29a', '#c25a1e'],
+  ['#fff6cf', '#ffc531', '#fff3df', '#ff5d6c', '#e0a019'] ];
+const PAINTS = [
+  { name: 'Bare scrap', cost: 0 },
+  { name: 'Road sign', cost: 200, c: ['#fff0b8', '#e8b21c', '#f2c12e', '#24101a'] },
+  { name: 'Cactus', cost: 350, c: ['#d5f0b0', '#6aa84f', '#3f8f4f', '#ff7fb0'] },
+  { name: 'Sunset', cost: 500, c: ['#ffd9a0', '#ff8a3c', '#e0456b', '#ffe066'] },
+  { name: 'Frostbite', cost: 700, c: ['#f2fdff', '#8fd0e8', '#4a90c2', '#ffffff'] },
+  { name: 'Bubblegum', cost: 900, c: ['#ffe3f1', '#ff9ccb', '#f25fa5', '#7ef0e0'] },
+  { name: 'Toxic', cost: 1200, c: ['#e4ffb0', '#8bd62a', '#3a2a4a', '#c4ff3d'] },
+  { name: 'Candy cane', cost: 1500, c: ['#ffffff', '#e6e6e6', '#e23b3b', '#ffffff'] },
+  { name: 'Midnight', cost: 2000, c: ['#8fa0e8', '#3c4590', '#1d2148', '#ffe98a'] },
+  { name: 'Solid gold', cost: 3500, c: ['#fff8d0', '#ffcb3a', '#f0a818', '#ffffff'] } ];
+
+function gunSVG(c, t, paint, crop) {
+  const g = CHAINS[c].guns[t - 1][1], P = PAINTS[paint] && PAINTS[paint].c, [hi, lo, bd, ac] = P || TIER[t - 1];
+  const [bw, bh] = g.body, bx = 34, by = 35 - bh / 2, fx = bx + bw, has = k => g.x.includes(k);
+  const s = `stroke="${OUT}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+  let back = '', o = '', top = '';
+  const len = Math.max(...g.b.map(b => b[1])), tip = Math.min(116, fx + len - 4), maxW = Math.max(...g.b.map(b => b[2]));
+  if (has('wings')) back += `<path d="M44 26 Q30 2 58 8 Q66 16 62 27Z" fill="${hi}" opacity=".9" ${s}/><path d="M56 26 Q52 4 76 12 Q80 20 72 27Z" fill="${hi}" ${s}/>`;
+  if (has('bow')) back += `<path d="M84 10 Q104 34 84 60" fill="none" stroke="${OUT}" stroke-width="7" stroke-linecap="round"/><path d="M84 10 Q104 34 84 60" fill="none" stroke="${lo}" stroke-width="3" stroke-linecap="round"/><path d="M84 10 L60 34 L84 60" fill="none" stroke="${hi}" stroke-width="1.6"/>`;
+  if (has('sun')) back += [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M52 27 l6 -9 l-12 0z" transform="rotate(${i * 45} 52 35)" fill="${ac}" ${s}/>`).join('');
+  // stock and grip
+  back += `<path d="M${bx + 4} ${by + 3} L10 ${by + 4} Q5 ${by + 6} 6 ${by + 14} L8 ${by + 24} L16 ${by + 24} L${bx + 4} ${by + bh - 4}Z" fill="#8a4b2a" ${s}/><path d="M${bx + 6} ${by + bh - 3} L${bx + 1} ${by + bh + 15} L${bx + 12} ${by + bh + 15} L${bx + 18} ${by + bh - 3}Z" fill="#6d3820" ${s}/>`;
+  if (has('hopper')) back += `<path d="M42 ${by + 2} L34 4 H72 L62 ${by + 2}Z" fill="${lo}" ${s}/><circle cx="44" cy="7" r="5" fill="${hi}" ${s}/><rect x="54" y="0" width="9" height="9" fill="${ac}" ${s}/>`;
+  if (has('tank')) back += `<rect x="36" y="${by - 11}" width="30" height="14" rx="7" fill="${ac}" ${s}/><path d="M43 ${by - 7} h12" stroke="#fff" stroke-width="2.4" opacity=".7" stroke-linecap="round"/>`;
+  if (has('pipes')) back += `<path d="M40 ${by + 2} V8 h-8 M52 ${by + 2} V4 h-8" fill="none" stroke="${OUT}" stroke-width="9"/><path d="M40 ${by + 2} V8 h-7 M52 ${by + 2} V4 h-7" fill="none" stroke="${lo}" stroke-width="4"/>`;
+  for (const [y, l, w] of g.b) {
+    const x2 = Math.min(116, fx + l - 4);
+    o += `<rect x="${fx - 5}" y="${y - w / 2 + 1}" width="${x2 - fx + 5}" height="${w}" rx="1.5" fill="${lo}" ${s}/><rect x="${fx - 3}" y="${y - w / 2 + 2.2}" width="${x2 - fx + 1.6}" height="${Math.max(1.6, w * .3)}" fill="${hi}"/><rect x="${x2 - 5}" y="${y - w / 2 - .5}" width="6" height="${w + 3}" rx="1.5" fill="${hi}" ${s}/>`;
+  }
+  if (has('bell')) o += `<path d="M${tip - 6} ${35 - maxW / 2} L${tip + 3} ${35 - maxW / 2 - 6} V${35 + maxW / 2 + 6} L${tip - 6} ${35 + maxW / 2}Z" fill="${hi}" ${s}/>`;
+  if (has('horn')) o += `<path d="M${tip - 24} 27 Q${tip - 6} 25 ${tip} 9 V61 Q${tip - 6} 45 ${tip - 24} 43Z" fill="${lo}" ${s}/><ellipse cx="${tip}" cy="35" rx="5" ry="26" fill="${ac}" ${s}/>`;
+  if (has('teeth')) o += `<path d="M${tip - 8} 20 H${tip + 1} l-3 5 l4 5 l-4 5 l4 5 l-4 5 l3 5 H${tip - 8}Z" fill="${ac}" ${s}/>`;
+  if (has('forks')) o += [-6, 0, 6].map(d => `<path d="M${tip - 6} ${35 + d} h14 M${tip + 8} ${32 + d} v6" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/><path d="M${tip - 6} ${35 + d} h14" stroke="${hi}" stroke-width="1.8"/>`).join('');
+  if (has('coil')) o += [8, 17, 26].map(d => `<rect x="${fx + d}" y="25" width="5" height="20" rx="2.5" fill="${ac}" ${s}/>`).join('');
+  if (has('ring')) o += `<rect x="${fx + 12}" y="${35 - maxW / 2 - (g.b.length > 1 ? 12 : 4)}" width="6" height="${maxW + (g.b.length > 1 ? 24 : 8)}" rx="2" fill="${ac}" ${s}/>`;
+  if (has('horns')) o += `<path d="M${tip - 10} 31 Q${tip - 8} 14 ${tip + 2} 12 Q${tip - 2} 22 ${tip} 31Z" fill="#fff3df" ${s}/><path d="M${tip - 10} 39 Q${tip - 8} 56 ${tip + 2} 58 Q${tip - 2} 48 ${tip} 39Z" fill="#fff3df" ${s}/>`;
+  if (has('mag')) o += `<path d="M58 ${by + bh - 3} l-4 18 h13 l3 -18z" fill="${lo}" ${s}/>`;
+  if (has('drum')) o += `<circle cx="62" cy="${by + bh + 4}" r="11" fill="${lo}" ${s}/><circle cx="62" cy="${by + bh + 4}" r="4" fill="${ac}"/>`;
+  if (has('nails')) o += `<rect x="54" y="${by + bh - 3}" width="12" height="16" rx="2" fill="${ac}" ${s}/><path d="M57 ${by + bh + 2} h6 M57 ${by + bh + 7} h6" stroke="${OUT}" stroke-width="1.8"/>`;
+  if (has('can')) o += `<rect x="52" y="${by + bh - 3}" width="13" height="16" rx="3" fill="${hi}" ${s}/><path d="M53 ${by + bh + 5} h11" stroke="${bd}" stroke-width="4"/>`;
+  // body
+  o += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5" fill="${bd}" ${s}/><path d="M${bx + 5} ${by + 4.5} h${bw - 10}" stroke="#fff" stroke-width="2.6" opacity=".45" stroke-linecap="round"/><circle cx="${bx + 7}" cy="${by + bh - 6}" r="2" fill="${OUT}"/><circle cx="${fx - 6}" cy="${by + bh - 6}" r="2" fill="${OUT}"/>`;
+  if (has('sun')) o += `<circle cx="52" cy="35" r="7" fill="${ac}" ${s}/>`;
+  if (has('vents')) o += `<path d="M50 32 v7 M56 32 v7 M62 32 v7" stroke="${OUT}" stroke-width="2.6"/>`;
+  if (has('tape')) o += `<path d="M${fx - 12} ${by} l5 ${bh} M${fx - 5} ${by} l3 ${bh}" stroke="${ac}" stroke-width="3.4"/>`;
+  if (has('fin')) top += `<path d="M42 ${by + 1} L48 ${by - 12} L66 ${by + 1}Z" fill="${ac}" ${s}/>`;
+  if (has('bolt')) o += `<path d="M54 24 L46 36 H53 L49 47 L62 33 H55 L59 24Z" fill="${ac}" stroke="${OUT}" stroke-width="1.6"/>`;
+  if (has('crank')) o += `<path d="M52 36 v14 h9" fill="none" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/><path d="M52 36 v14 h9" fill="none" stroke="${ac}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if (has('scope')) top += `<rect x="44" y="${by - 11}" width="28" height="9" rx="3" fill="${lo}" ${s}/><rect x="68" y="${by - 13}" width="7" height="13" rx="2" fill="${ac}" ${s}/><path d="M52 ${by - 2} v3 M64 ${by - 2} v3" stroke="${OUT}" stroke-width="4"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${crop ? `1 -4 ${tip + 7} 78` : '0 -4 122 78'}" width="122" height="78" aria-hidden="true">${back}${o}${top}</svg>`;
+}
+const tileHTML = it => `<div class="tile" style="--tb:${TIER[it.t - 1][4]}">${gunSVG(it.c, it.t, save.paint, 1)}<b>${it.t}</b></div>`;
+
+/* ================= creatures =================
+   Cartoon mutants, all facing left. f = walk frame 0/1. */
+const st = `stroke="${OUT}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const eye = (x, y, r = 5, dx = -1.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${st.replace('"3"', '"2.2"')}/><circle cx="${x + dx}" cy="${y}" r="${r * .45}" fill="${OUT}"/>`;
+const leg = (x, y, h, col, d, w = 9) => `<path d="M${x} ${y} l${d} ${h}" stroke="${OUT}" stroke-width="${w + 5}" stroke-linecap="round"/><path d="M${x} ${y} l${d} ${h}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const spots = (a, col) => a.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join('');
+const BEAST = {
+  hare: { name: 'Three-eyed hare', w: 40, hp: 8, sp: 46, prey: 1, meat: 1, art: f => { const d = f ? 7 : -5; return `${leg(62, 62, 12, '#c98d63', d)}${leg(38, 62, 12, '#c98d63', -d)}<circle cx="82" cy="50" r="8" fill="#fff3df" ${st}/><ellipse cx="58" cy="52" rx="24" ry="17" fill="#e0a878" ${st}/><path d="M34 28 Q26 2 34 2 Q44 6 42 28Z M44 28 Q44 2 53 4 Q60 10 50 30Z" fill="#e0a878" ${st}/><path d="M35 24 Q32 10 35 8" stroke="#ff9c9c" stroke-width="4" fill="none"/><circle cx="36" cy="40" r="16" fill="#e9b88a" ${st}/>${eye(27, 38, 4.5)}${eye(38, 36, 4.5)}${eye(33, 28, 4)}<path d="M20 45 l5 0 l-2 4z" fill="#ff7f7f"/><path d="M24 50 v6 h5 v-5" fill="#fff" stroke="${OUT}" stroke-width="2"/><ellipse cx="62" cy="58" rx="13" ry="7" fill="#fff3df" opacity=".7"/>`; } },
+  gobbler: { name: 'Rust gobbler', w: 46, hp: 14, sp: 32, prey: 1, meat: 2, art: f => { const d = f ? 6 : -6; return `${[-50, -25, 0, 25, 50].map((a, i) => `<path d="M66 46 Q58 8 66 4 Q76 8 70 46Z" transform="rotate(${a * .8 + 25} 66 46)" fill="${['#c9503a', '#e58a3c', '#4aa79a', '#e58a3c', '#c9503a'][i]}" ${st}/>`).join('')}${leg(56, 62, 12, '#ffb74a', d, 4)}${leg(48, 62, 12, '#ffb74a', -d, 4)}<ellipse cx="54" cy="50" rx="21" ry="17" fill="#8d4a34" ${st}/><path d="M52 44 q14 -2 16 10 q-12 6 -18 0z" fill="#b0633f" ${st}/><path d="M42 46 Q34 34 36 24" stroke="${OUT}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M42 46 Q34 34 36 24" stroke="#7fb8b0" stroke-width="9.5" fill="none" stroke-linecap="round"/><circle cx="33" cy="19" r="9" fill="#7fb8b0" ${st}/>${eye(31, 17, 4)}<path d="M25 20 L12 23 L25 27Z" fill="#ffb74a" ${st}/><path d="M26 27 q-3 10 3 11 q5 -3 2 -11z" fill="#ff6452" ${st}/>`; } },
+  hog: { name: 'Dust hog', w: 58, hp: 22, sp: 15, meat: 3, art: f => { const d = f ? 6 : -5; return `${leg(74, 58, 14, '#7d5560', d, 10)}${leg(40, 58, 14, '#7d5560', -d, 10)}${leg(64, 60, 13, '#94656f', -d, 10)}${leg(50, 60, 13, '#94656f', d, 10)}<path d="M88 42 q8 -4 6 -12" fill="none" stroke="${OUT}" stroke-width="4"/><path d="M20 46 Q22 20 52 18 Q88 18 90 44 Q88 64 58 64 Q26 64 20 46Z" fill="#a8727a" ${st}/><path d="M34 22 l4 -11 l7 8 l6 -11 l7 10 l8 -9 l5 11 l9 -5 l1 11 Q60 14 34 24Z" fill="#5a3444" ${st}/>${spots([[70, 38, 5], [80, 46, 3], [64, 50, 3.5]], '#8df29a')}<path d="M36 24 L30 10 L46 18Z" fill="#a8727a" ${st}/><ellipse cx="16" cy="48" rx="8" ry="10" fill="#e8a0a0" ${st}/><circle cx="14" cy="45" r="1.8" fill="${OUT}"/><circle cx="14" cy="51" r="1.8" fill="${OUT}"/><path d="M26 56 Q16 60 17 44 Q24 52 32 50Z" fill="#fff3df" ${st}/>${eye(32, 36, 5)}<path d="M24 28 L38 32" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`; } },
+  deer: { name: 'Two-headed glow deer', w: 60, hp: 26, sp: 40, prey: 1, meat: 3, art: f => { const d = f ? 9 : -7; const head = (x, y) => `<path d="M${x + 4} ${y - 6} q-10 -8 -6 -18 m1 10 q-8 0 -9 -8 M${x + 8} ${y - 6} q8 -8 4 -18 m-1 11 q7 -1 8 -8" fill="none" stroke="${OUT}" stroke-width="6.4" stroke-linecap="round"/><path d="M${x + 4} ${y - 6} q-10 -8 -6 -18 m1 10 q-8 0 -9 -8 M${x + 8} ${y - 6} q8 -8 4 -18 m-1 11 q7 -1 8 -8" fill="none" stroke="#8df29a" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="${x}" cy="${y}" rx="12" ry="7.5" transform="rotate(-14 ${x} ${y})" fill="#d08a5a" ${st}/><circle cx="${x - 10}" cy="${y + 3}" r="2.6" fill="${OUT}"/>${eye(x + 1, y - 2, 3.4)}`; return `${leg(76, 54, 20, '#a8623e', d, 6)}${leg(48, 54, 20, '#a8623e', -d, 6)}${leg(70, 56, 18, '#c77c50', -d, 6)}${leg(54, 56, 18, '#c77c50', d, 6)}<path d="M50 48 L40 28 M52 46 L24 38" stroke="${OUT}" stroke-width="15" stroke-linecap="round"/><path d="M50 48 L40 28 M52 46 L24 38" stroke="#d08a5a" stroke-width="9.5" stroke-linecap="round"/><ellipse cx="64" cy="48" rx="23" ry="13" fill="#d08a5a" ${st}/><path d="M86 42 q8 -6 6 3z" fill="#fff3df" ${st}/>${spots([[60, 43, 3.5], [70, 45, 3], [77, 50, 2.6], [65, 52, 2.4]], '#8df29a')}${head(20, 38)}${head(38, 25)}`; } },
+  shell: { name: 'Hubcap armadillo', w: 56, hp: 46, sp: 10, meat: 3, art: f => { const d = f ? 4 : -4; return `${leg(70, 62, 10, '#c98d63', d, 9)}${leg(42, 62, 10, '#c98d63', -d, 9)}<path d="M86 58 q12 2 12 10" fill="none" stroke="${OUT}" stroke-width="7" stroke-linecap="round"/><ellipse cx="20" cy="54" rx="14" ry="10" fill="#e0a878" ${st}/><path d="M24 44 l-2 -10 l10 6z" fill="#e0a878" ${st}/>${eye(17, 51, 4)}<circle cx="7" cy="56" r="3" fill="${OUT}"/><path d="M26 64 Q26 18 58 18 Q92 18 90 64Z" fill="#8fa3ad" ${st}/><path d="M40 63 Q42 32 52 19 M58 63 V18 M76 63 Q74 32 65 19" fill="none" stroke="${OUT}" stroke-width="2.6"/><circle cx="58" cy="42" r="13" fill="#dfe8ea" ${st}/>${[0, 72, 144, 216, 288].map(a => `<path d="M58 40 v-9" transform="rotate(${a} 58 42)" stroke="#8fa3ad" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle cx="58" cy="42" r="3.5" fill="#ff6452"/>`; } },
+  wolf: { name: 'Bristle wolf', w: 56, hp: 22, sp: 27, meat: 2, art: f => { const d = f ? 10 : -8; return `${leg(76, 54, 18, '#3e4560', d, 7)}${leg(44, 54, 18, '#3e4560', -d, 7)}${leg(70, 56, 16, '#566083', -d, 7)}${leg(50, 56, 16, '#566083', d, 7)}<path d="M82 42 Q100 36 97 20 Q88 24 78 38Z" fill="#566083" ${st}/><path d="M34 40 l6 -14 l5 8 l7 -11 l5 9 l8 -9 l4 10 l9 -5 Q92 58 72 60 Q46 62 34 52Z" fill="#566083" ${st}/><path d="M36 20 L38 4 L48 18Z M26 20 L24 5 L36 16Z" fill="#566083" ${st}/><path d="M8 38 Q18 20 34 18 Q50 20 48 38 Q44 52 28 50 L10 46Z" fill="#6b76a0" ${st}/><path d="M10 44 L30 45 l-3 6 l-4 -4 l-3 4 l-4 -4 l-3 3z" fill="#fff" stroke="${OUT}" stroke-width="2"/><circle cx="9" cy="38" r="4" fill="${OUT}"/><circle cx="28" cy="32" r="5" fill="#ffe066" ${st}/><circle cx="26.500" cy="32" r="2" fill="${OUT}"/><path d="M20 25 L34 28" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`; } },
+  toad: { name: 'Bog bouncer', w: 52, hp: 32, sp: 17, hop: 1, meat: 2, art: f => `<path d="M66 66 Q92 68 88 ${f ? 74 : 70} H58Z" fill="#5f8f3f" ${st}/><path d="M12 54 Q12 26 48 26 Q88 26 88 54 Q88 72 50 72 Q14 72 12 54Z" fill="#7fb352" ${st}/><path d="M18 58 Q46 82 76 62 Q50 70 18 58Z" fill="#dcefa0"/><path d="M13 52 Q34 62 62 50" fill="none" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="26" r="11" fill="#7fb352" ${st}/><circle cx="48" cy="24" r="11" fill="#7fb352" ${st}/>${eye(25, 25, 7)}${eye(47, 23, 7)}<path d="M66 30 q-2 -14 4 -16 q8 2 5 16z" fill="#fff3df" ${st}/><path d="M58 16 q12 -14 26 0z" fill="#ff6452" ${st}/>${spots([[66, 11, 2.4], [74, 10, 2.8]], '#fff')}${spots([[70, 44, 5], [80, 54, 3.5], [60, 40, 3]], '#5f8f3f')}<path d="M26 68 l-8 ${f ? 8 : 6} h16z" fill="#5f8f3f" ${st}/>` },
+  worm: { name: 'Sand noodle', w: 58, hp: 38, sp: 14, meat: 3, art: f => { const a = f ? 4 : -4; return `<path d="M92 72 Q86 ${46 + a} 72 ${52 + a} Q58 ${60 + a} 52 ${48 - a} Q44 28 26 34" fill="none" stroke="${OUT}" stroke-width="29" stroke-linecap="round"/><path d="M92 72 Q86 ${46 + a} 72 ${52 + a} Q58 ${60 + a} 52 ${48 - a} Q44 28 26 34" fill="none" stroke="#e58aa0" stroke-width="23" stroke-linecap="round"/><path d="M92 72 Q86 ${46 + a} 72 ${52 + a} Q58 ${60 + a} 52 ${48 - a} Q44 28 34 32" fill="none" stroke="#c9607c" stroke-width="23" stroke-dasharray="4 10"/><circle cx="22" cy="36" r="15" fill="#6b2a40" ${st}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(r => `<path d="M18 23 l4 9 l4 -9z" transform="rotate(${r} 22 36)" fill="#fff3df" stroke="${OUT}" stroke-width="1.4"/>`).join('')}${eye(38, 14, 6)}<path d="M40 21 l2 6" stroke="${OUT}" stroke-width="3"/>`; } },
+  moth: { name: 'Lantern moth', w: 48, hp: 18, sp: 38, prey: 1, fly: 1, meat: 2, art: f => `${f ? `<path d="M50 40 Q56 2 90 8 Q94 34 58 46Z" fill="#b98af0" ${st}/><path d="M48 40 Q40 6 18 10 Q14 34 44 46Z" fill="#cfa6ff" ${st}/>` : `<path d="M50 40 Q74 24 94 40 Q84 62 56 50Z" fill="#b98af0" ${st}/><path d="M48 40 Q28 26 8 40 Q18 60 46 50Z" fill="#cfa6ff" ${st}/>`}${f ? spots([[74, 22, 6], [30, 24, 5]], '#ffe066') : spots([[76, 43, 5], [26, 43, 4.5]], '#ffe066')}<ellipse cx="50" cy="54" rx="10" ry="19" fill="#fff0a0" ${st}/><path d="M41 52 h18 M42 60 h16" stroke="#e0a019" stroke-width="3.5"/><circle cx="46" cy="34" r="10" fill="#6a4a8a" ${st}/><path d="M42 25 q-8 -10 -14 -8 M50 25 q2 -12 10 -12" fill="none" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>${eye(42, 33, 4.5)}${eye(51, 33, 4)}` }
+};
+const crown = `<path d="M30 20 L26 0 L38 9 L48 -4 L57 9 L70 0 L66 20Z" fill="#ffcf56" ${st}/><circle cx="48" cy="12" r="4" fill="#ff6452" ${st}/>`;
+const beastSVG = (k, f, boss) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -24 114 110" width="208" height="208">${BEAST[k].art(f)}${boss ? `<g transform="translate(${{ hog: '0 -4', gobbler: '-14 -10', shell: '10 0', toad: '-10 -6', wolf: '-10 -14', worm: '-16 2', hare: '-10 -8', deer: '-24 -18', moth: '-6 4' }[k]}) scale(.9)">${crown}</g>` : ''}</svg>`;
+
+/* ================= people ================= */
+const CAST = {
+  wren: { name: 'Wren', role: 'The hunter' }, milo: { name: 'Milo', role: 'Kid who keeps the camp list' }, dot: { name: 'Dot', role: 'Tinkerer, scrap genius' },
+  gus: { name: 'Old Gus', role: 'Radio man' }, vex: { name: 'Baron Vex', role: 'Hoards everything' }, ivy: { name: 'Ivy', role: 'Voice from the Green Valley' } };
+function castFace(w, mood) {
+  const mouth = mood === 'sad' ? '<path d="M41 73 Q50 66 59 73" fill="none" stroke="#24101a" stroke-width="3.4" stroke-linecap="round"/>' : mood === 'big' ? `<path d="M38 66 Q50 82 62 66Z" fill="#7a2230" ${st}/>` : mood === 'smirk' ? '<path d="M42 70 Q54 74 61 66" fill="none" stroke="#24101a" stroke-width="3.4" stroke-linecap="round"/>' : '<path d="M41 68 Q50 74 59 68" fill="none" stroke="#24101a" stroke-width="3.4" stroke-linecap="round"/>';
+  const eyes = (y = 52) => `<circle cx="39" cy="${y}" r="3.6" fill="${OUT}"/><circle cx="61" cy="${y}" r="3.6" fill="${OUT}"/>`;
+  const head = c => `<ellipse cx="50" cy="55" rx="26" ry="28" fill="${c}" ${st}/>`;
+  const body = c => `<path d="M8 102 Q12 80 50 80 Q88 80 92 102Z" fill="${c}" ${st}/>`;
+  const A = {
+    wren: () => `${body('#3f7a72')}<path d="M22 84 Q50 100 78 84 L74 76 H26Z" fill="#d0483c" ${st}/>${head('#c98a5e')}<path d="M20 48 Q18 20 50 18 Q82 20 80 48 L76 38 H24Z" fill="#4a2a20" ${st}/><path d="M6 36 Q50 20 94 36 Q88 44 50 38 Q12 44 6 36Z" fill="#a8683c" ${st}/><path d="M28 31 Q28 8 50 10 Q72 8 72 31 Q50 25 28 31Z" fill="#a8683c" ${st}/><path d="M29 26 Q50 20 71 26" stroke="#ffcf56" stroke-width="5" fill="none"/>${eyes()}<path d="M56 60 l10 4" stroke="#a05a3c" stroke-width="2.6"/>`,
+    milo: () => `${body('#e58a3c')}${head('#8a5a3c')}<path d="M22 48 Q14 16 50 16 Q86 16 78 48 Q72 32 50 34 Q28 32 22 48Z" fill="#24161a" ${st}/><circle cx="36" cy="26" r="11" fill="#5be0d0" ${st}/><circle cx="62" cy="26" r="11" fill="#5be0d0" ${st}/><path d="M47 26 h4" stroke="${OUT}" stroke-width="5"/>${eyes()}<circle cx="32" cy="63" r="4" fill="#c9705a" opacity=".7"/><circle cx="68" cy="63" r="4" fill="#c9705a" opacity=".7"/>`,
+    dot: () => `<path d="M20 40 Q4 60 16 84 L84 84 Q96 60 80 40Z" fill="#ff7fb0" ${st}/>${body('#6b76a0')}${head('#f0bf98')}<path d="M22 50 Q18 14 50 16 Q82 14 78 50 Q66 40 60 30 Q46 44 22 50Z" fill="#ff7fb0" ${st}/><circle cx="39" cy="53" r="10" fill="#dff7ff" ${st}/><circle cx="61" cy="53" r="10" fill="#dff7ff" ${st}/>${eyes(53)}<path d="M70 18 l12 -10 l5 6 l-12 10z" fill="#c9d3d6" ${st}/>`,
+    gus: () => `${body('#7d6a4a')}${head('#e8b090')}<path d="M25 58 Q22 96 50 98 Q78 96 75 58 Q66 66 50 62 Q34 66 25 58Z" fill="#eee6da" ${st}/><path d="M20 44 Q50 16 80 44" fill="none" stroke="${OUT}" stroke-width="9"/><path d="M20 44 Q50 16 80 44" fill="none" stroke="#5f8d8a" stroke-width="4"/><rect x="14" y="42" width="13" height="22" rx="6" fill="#ff9d45" ${st}/><rect x="73" y="42" width="13" height="22" rx="6" fill="#ff9d45" ${st}/><path d="M32 45 l12 -2 M68 45 l-12 -2" stroke="#eee6da" stroke-width="5" stroke-linecap="round"/>${eyes(53)}`,
+    vex: () => `<path d="M10 100 L20 60 L34 84 H66 L80 60 L90 100Z" fill="#8a2f6a" ${st}/>${body('#472042')}${head('#d8b0a0')}<path d="M24 40 Q26 12 50 12 Q74 12 76 40 L50 30Z" fill="#24101a" ${st}/><path d="M28 48 l14 5 M72 48 l-14 5" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="55" r="10" fill="none" stroke="#ffcf56" stroke-width="3.5"/>${eyes(56)}<path d="M50 65 Q38 58 30 64 M50 65 Q62 58 70 64" stroke="#24101a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="50" cy="92" r="6" fill="#ffcf56" ${st}/>`,
+    ivy: () => `${body('#5b8c3a')}<path d="M18 50 Q14 90 28 92 M82 50 Q86 90 72 92" stroke="#7a2f1a" stroke-width="12" stroke-linecap="round" fill="none"/>${head('#a86a48')}<path d="M20 52 Q18 16 50 16 Q82 16 80 52 Q70 34 50 32 Q30 34 20 52Z" fill="#7a2f1a" ${st}/>${[[26, 28], [50, 17], [74, 28]].map(([x, y]) => `<path d="M${x} ${y} q-8 -12 2 -16 q10 6 -2 16z" fill="#8df29a" ${st}/>`).join('')}${eyes()}` };
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%">${A[w]()}${mouth}</svg>`;
+}
+const HUNTER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 110" width="160" height="220"><path d="M26 84 L22 104 H36 L39 86 M44 86 L48 104 H62 L56 82" fill="#5a3a2c" ${st}/><path d="M20 50 Q22 42 40 42 Q58 42 60 52 L64 90 Q40 98 16 90Z" fill="#3f7a72" ${st}/><path d="M40 46 L42 92" stroke="${OUT}" stroke-width="2.4"/><path d="M10 52 Q4 70 12 78 L24 70 V50Z" fill="#8a5a34" ${st}/><path d="M18 68 h46" stroke="#24101a" stroke-width="7"/><path d="M18 68 h46" stroke="#c98a4a" stroke-width="3"/><ellipse cx="42" cy="29" rx="15" ry="15" fill="#c98a5e" ${st}/><path d="M27 34 Q25 22 31 20 Q34 26 31 35Z" fill="#4a2a20" stroke="#24101a" stroke-width="2"/><circle cx="50" cy="28" r="2.6" fill="${OUT}"/><path d="M24 40 Q42 50 58 40 L60 46 Q42 56 22 47Z M24 44 L8 52 L14 40Z" fill="#d0483c" ${st}/><path d="M12 22 Q42 10 72 22 Q66 28 42 22 Q20 28 12 22Z" fill="#a8683c" ${st}/><path d="M27 18 Q28 0 42 2 Q56 0 57 18 Q42 13 27 18Z" fill="#a8683c" ${st}/><path d="M28 14 Q42 9 56 14" stroke="#ffcf56" stroke-width="4" fill="none"/></svg>`;
+const HEART = on => `<svg viewBox="0 0 24 24"><path d="M12 21 C2 14 2 5 8 4 Q11 4 12 7 Q13 4 16 4 C22 5 22 14 12 21Z" fill="${on ? '#ff6452' : '#4a2430'}" stroke="${OUT}" stroke-width="2"/></svg>`;
+
+/* ================= chapters and story ================= */
+// tier: what the crates build. pool: creatures that show up. boss: every 10th day.
+const CHAPTERS = [
+  { name: 'Dust Flats', tier: 1, sky: ['#f7a85a', '#ffe0a3'], sun: '#fff3cf', far: '#e08a55', mid: '#b55a45', gnd: ['#c96f45', '#8f4038'], props: ['mesa', 'cactus', 'pylon'], pool: ['hare', 'hare', 'gobbler', 'hog'], boss: ['hog', 'Old Tusker'] },
+  { name: 'The Dead Mall', tier: 1, sky: ['#5fb3a8', '#f7dfa8'], sun: '#fff6d8', far: '#6fa595', mid: '#3f7470', gnd: ['#a88a62', '#5f5148'], props: ['ruin', 'sign', 'tree'], pool: ['gobbler', 'hare', 'hog', 'wolf'], boss: ['gobbler', 'Gobbler Prime'] },
+  { name: 'Rust Highway', tier: 1, sky: ['#e8674a', '#ffc27a'], sun: '#ffe9b0', far: '#c4553f', mid: '#803542', gnd: ['#8d6a63', '#4f3340'], props: ['pylon', 'bus', 'sign'], pool: ['hare', 'hog', 'shell', 'gobbler', 'wolf'], boss: ['shell', 'Roadblock'] },
+  { name: 'Glow Swamp', tier: 2, sky: ['#1f5560', '#9ad6a0'], sun: '#e9ffd0', far: '#3d8478', mid: '#1f5052', gnd: ['#4b7a4e', '#203f3d'], props: ['tree', 'shroom', 'tree'], pool: ['toad', 'moth', 'hare', 'toad', 'deer'], boss: ['toad', 'Bog Mother'] },
+  { name: 'Frozen Suburbs', tier: 2, sky: ['#6fa9d8', '#eaf6ff'], sun: '#ffffff', far: '#a9c9e2', mid: '#5f86ac', gnd: ['#e4eff6', '#8fb0c9'], props: ['pine', 'ruin', 'pine'], pool: ['wolf', 'deer', 'hare', 'wolf', 'hog'], boss: ['wolf', 'Frostbite'] },
+  { name: 'The Sunken City', tier: 2, sky: ['#d9689a', '#ffd3a8'], sun: '#fff0c0', far: '#b05a8a', mid: '#6a3a70', gnd: ['#b8875f', '#5a3a4a'], props: ['ruin', 'ruin', 'pylon'], pool: ['worm', 'gobbler', 'moth', 'shell', 'deer'], boss: ['worm', 'The Undertow'] },
+  { name: 'Magnet Yard', tier: 3, sky: ['#c98a3a', '#f7e29a'], sun: '#fffbe0', far: '#a8783f', mid: '#5f4a42', gnd: ['#8a7358', '#43353a'], props: ['bus', 'pylon', 'ruin'], pool: ['shell', 'hog', 'gobbler', 'worm', 'hare'], boss: ['shell', 'Magnet Jaw'] },
+  { name: 'Red Canyon', tier: 3, sky: ['#4a3a86', '#ff9a6a'], sun: '#ffe0a0', far: '#b0506a', mid: '#6a2a50', gnd: ['#c4543c', '#65263a'], props: ['mesa', 'cactus', 'mesa'], pool: ['deer', 'wolf', 'moth', 'worm', 'hog'], boss: ['deer', 'The Red Stag'] },
+  { name: "Vex's Dome", tier: 3, sky: ['#2a1f55', '#b26ad0'], sun: '#f4e0ff', far: '#6a4a9a', mid: '#38285f', gnd: ['#6a5078', '#2a1f40'], props: ['dome', 'pylon', 'ruin'], pool: ['moth', 'toad', 'shell', 'wolf', 'gobbler'], boss: ['moth', 'Queen Lumen'] },
+  { name: 'The Green Valley', tier: 4, sky: ['#3aa0c8', '#d8f5c0'], sun: '#fffce0', far: '#7ac08a', mid: '#3f8a62', gnd: ['#7fc25a', '#356b48'], props: ['pine', 'mesa', 'tree'], pool: ['hog', 'deer', 'wolf', 'toad', 'worm', 'shell'], boss: ['hog', 'The Behemoth'] }
+];
+const STORY = [
+  { intro: [['milo', 'sad', 'Wren, I counted the shelf again. Two cans of beans, and one of them is a candle.'], ['wren', null, 'Then I hunt. What have we got that still shoots?'], ['dot', 'big', 'Scrap! Two broken poppers make one good one. Drag matching guns together and I\u2019ll weld them.'], ['dot', null, 'Put your best gun in a green slot and it fires by itself. Bring back food before the bar runs out.']],
+    outro: [['milo', 'big', 'Old Tusker! That is bacon until Thursday!'], ['gus', null, 'Quiet, everyone. The radio just said something. A place called the Green Valley, where things grow again.'], ['wren', null, 'Pack up the camp. We follow the signal.']] },
+  { intro: [['gus', null, 'The signal bounces off that old mall. We camp in the car park tonight.'], ['milo', 'sad', 'Something in the food court is gobbling. And it isn\u2019t shoppers.'], ['dot', 'big', 'I cracked the hardware store. Long guns, everybody! Slow, but they hit like a falling fridge.']],
+    outro: [['wren', 'big', 'Gobbler Prime is off the menu. Actually, it is the menu.'], ['vex', 'smirk', 'Lovely shooting. I\u2019m Baron Vex. Everything on this road belongs to me, supper included.'], ['wren', null, 'Then you should have got here first.']] },
+  { intro: [['gus', null, 'Highway 9. Forty miles of rust, and creatures that wear it.'], ['dot', null, 'Hubcap armadillos! Tough shells. Tap one and every gun will focus on it.']],
+    outro: [['milo', 'big', 'You beat a Roadblock. An actual one!'], ['ivy', null, '...hello? Is someone on this channel? This is Ivy, in the Green Valley. Please keep coming.'], ['gus', 'big', 'She\u2019s real. By my beard, she\u2019s real.']] },
+  { intro: [['ivy', null, 'You\u2019ll have to cross the swamp. Don\u2019t mind the glow. Do mind the toads.'], ['dot', 'big', 'The scrap out here is better quality. My crates now build stronger guns from the start!']],
+    outro: [['milo', null, 'Bog Mother left a trail of glowing eggs. Can I keep one?'], ['wren', null, 'No.'], ['milo', 'sad', 'I already named him Steve.']] },
+  { intro: [['gus', 'sad', 'Snow. My knees knew it before the radio did.'], ['wren', null, 'The cold makes everyone hungrier. We hunt fast and keep the fire high.']],
+    outro: [['wren', 'big', 'Frostbite turned tail. The pass is open.'], ['milo', 'big', 'Steve hatched! He\u2019s a very small toad with a very big voice.']] },
+  { intro: [['dot', null, 'A whole city under the sand. Imagine the scrap down there!'], ['gus', null, 'Imagine what\u2019s eating it. Sand noodles, long as a bus.']],
+    outro: [['vex', 'smirk', 'You cleared the Undertow for me. How kind. My crew will take the city now.'], ['wren', null, 'He isn\u2019t hunting to eat. He\u2019s hunting so nobody else can.']] },
+  { intro: [['dot', 'sad', 'Vex took my welding kit. Everything good is in his magnet yard.'], ['wren', null, 'Then that\u2019s where we\u2019re going. Watch your buttons, everyone.']],
+    outro: [['dot', 'big', 'Got the kit back! And a magnet. And, by accident, nine of his spoons.'], ['ivy', null, 'You\u2019re close. Past the Red Canyon you\u2019ll see the dome. Be careful. That\u2019s his.']] },
+  { intro: [['gus', null, 'They say the Red Stag has walked this canyon since before the dust.'], ['wren', null, 'Then it has had a long time to get grumpy.']],
+    outro: [['milo', null, 'The Stag bowed to you, Wren. Did you see it?'], ['wren', null, 'I saw. We take only what we need out here. That\u2019s the difference between us and Vex.']] },
+  { intro: [['vex', 'smirk', 'Welcome to my dome. Ten years of food, all mine, and a moth the size of a house to guard it.'], ['milo', null, 'Ten years of food? For one person?'], ['wren', null, 'Not for much longer.']],
+    outro: [['vex', 'sad', 'Queen Lumen flew off, and my crew went with your people. I have two thousand cans and nobody to eat with.'], ['milo', null, 'We\u2019ve got a spare seat by the fire. You have to share, though.'], ['vex', null, '...I could learn.']] },
+  { intro: [['ivy', 'big', 'I can see your smoke from the ridge! One last thing stands between us. We call it the Behemoth.'], ['wren', null, 'We\u2019ve come this far on scrap and supper. One more hunt.']],
+    outro: [['ivy', 'big', 'Welcome to the Green Valley. There\u2019s soup.'], ['milo', 'big', 'Steve loves it here!'], ['wren', 'big', 'We made it. Thank you for hunting with us.'], ['dot', null, 'The valley still needs a hunter. Keep playing for endless days and bigger coin rewards.']] }
+];
+
+/* ================= save ================= */
+const KEY = 'polaris-puzzle-dusthunter-v1';
+const DEF = { level: 1, coins: 0, hunted: 0, stars: {}, up: { bag: 0, luck: 0, eye: 0, wall: 0, tips: 0 }, paints: [0], paint: 0, trophies: [], best: { quick: 1, scatter: 0, long: 0 }, seen: [], muted: false, clears: 0 };
+const fresh = () => JSON.parse(JSON.stringify(DEF));
+const merged = s => { const d = fresh(), r = Object.assign(d, s); r.up = Object.assign(fresh().up, s.up); r.best = Object.assign(fresh().best, s.best); return r; };
+let save = fresh();
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) save = merged(s); } catch (e) {}
+/* Native app: mirror the save into Android SharedPreferences so Auto Backup restores it after a reinstall. */
+const PREFS = (() => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? C.registerPlugin('Preferences') : null; } catch (e) { return null; } })();
+function persist() { save.ts = Date.now(); const j = JSON.stringify(save); try { localStorage.setItem(KEY, j); } catch (e) {} if (PREFS) PREFS.set({ key: KEY, value: j }).catch(() => {}); }
+const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
+const UPS = [
+  { k: 'bag', name: 'Scrap bag', d: 'Start each day with 10 more scrap', max: 5, cost: [80, 200, 400, 700, 1100] },
+  { k: 'luck', name: "Dot's lucky wrench", d: '+6% chance a crate builds one tier higher', max: 5, cost: [120, 280, 500, 850, 1300] },
+  { k: 'eye', name: 'Steady aim', d: '+8% damage from every gun', max: 5, cost: [120, 300, 550, 900, 1400] },
+  { k: 'wall', name: 'Stronger wall', d: '+1 camp heart', max: 2, cost: [400, 1200] },
+  { k: 'tips', name: 'Trading post', d: '+20% coins from every day', max: 5, cost: [100, 240, 450, 750, 1200] }
+];
+
+/* ================= sound ================= */
+let AC = null;
+function tone(f, d = .1, type = 'sine', v = .12, slide = 0) {
+  if (save.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  drop: () => tone(420, .08, 'triangle', .1, 1.4),
+  merge: t => { tone(300 * Math.pow(1.12, t), .14, 'triangle', .14, 1.5); setTimeout(() => tone(600 * Math.pow(1.12, t), .1, 'sine', .08), 60); },
+  equip: () => { tone(240, .06, 'square', .06); setTimeout(() => tone(480, .08, 'square', .06), 60); },
+  shot: c => c === 'quick' ? tone(520, .05, 'triangle', .035, .5) : c === 'scatter' ? tone(150, .14, 'triangle', .09, .5) : tone(880, .16, 'triangle', .06, .25),
+  poof: () => tone(260, .16, 'sine', .1, 2.4),
+  bite: () => tone(130, .25, 'sawtooth', .08, .6),
+  bad: () => tone(160, .15, 'sawtooth', .06, .7),
+  win: () => [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, .18, 'triangle', .12), i * 110))
+};
+
+/* ================= days (levels) ================= */
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const chapOf = L => Math.min(10, Math.ceil(L / 10));
+const zoneOf = L => L <= 100 ? chapOf(L) : 1 + (Math.ceil(L / 10) - 1) % 10; // endless days tour every zone again
+const chainsFor = L => L <= 3 ? ['quick'] : L <= 10 ? ['quick', 'scatter'] : CK;
+const slotsFor = L => L <= 2 ? 1 : L <= 7 ? 2 : 3;
+const GROW = 2.15, COST = 10;
+const STATS = { quick: { dmg: 2, cd: .3, range: 300 }, scatter: { dmg: 5, cd: .8, range: 190, multi: 3 }, long: { dmg: 14, cd: 1.6, range: 350 } };
+const power = () => (1 + .08 * save.up.eye) * (1 + .03 * save.trophies.length);
+function genLevel(L) {
+  const r = rng(L * 7919 + 5), ch = chapOf(L), z = CHAPTERS[zoneOf(L) - 1], w = (L - 1) % 10, tier = CHAPTERS[ch - 1].tier;
+  const boss = L % 10 === 0 ? z.boss : null;
+  const cells = Array(N).fill(null), chains = chainsFor(L), hearts = 3 + save.up.wall;
+  const start = L === 1 ? 2 : 2 + (r() * 3 | 0);
+  for (let i = 0; i < start; i++) cells[NB - 1 - i - (L === 1 ? 1 : 0)] = { c: L === 4 && i === 0 ? 'scatter' : L === 11 && i === 0 ? 'long' : L === 1 ? 'quick' : chains[r() * chains.length | 0], t: tier };
+  const pool = L <= 2 ? ['hare'] : z.pool;
+  return { L, z, chains, tier, cells, slots: slotsFor(L), boss, pool, hearts, maxHearts: hearts,
+    scrap: (L === 1 ? 20 : 40) + 10 * save.up.bag, food: 100, meat: 0, goal: boss ? 0 : L === 1 ? 5 : L <= 3 ? 9 : Math.min(60, 17 + Math.round(ch * 2.6 + w * 1.2)),
+    diff: (L <= 3 ? .95 : (1.45 + .09 * w + .13 * ch) * (boss ? .96 : L < 8 ? 1.25 : 1.6)) * (L > 100 ? Math.min(3, 1.1 + (L - 100) * .012) : 1),
+    drain: 100 / Math.max(28, 46 - L * .2), gap: Math.max(1.9, 3.3 - L * .014),
+    kills: 0, foes: [], fx: [], cd: [0, 0, 0], kick: [0, 0, 0], t: 0, next: .3, trick: 0, started: false, over: false, shake: 0 };
+}
+
+/* ================= simulation ================= */
+let G = null, sel = -1;
+function spawnFoe(k, boss) {
+  const b = BEAST[k], lane = Math.random(), hpS = Math.pow(GROW, G.tier - 1) * (1 + .19 * G.kills) * G.diff;
+  const f = { k, b, lane, x: 385, hp: b.hp * hpS, sp: b.sp * (.9 + Math.random() * .2), ph: Math.random() * 6, turn: 135 + Math.random() * 90, wait: 1.1 + Math.random() * .8, mode: 'in', hit: 0, boss: 0 };
+  if (boss) { f.boss = 1; f.lane = .55; f.hp = 560 * hpS; f.sp = 7; f.x = 400; f.mode = 'charge'; f.name = boss; toast(boss + ' is here!'); G.shake = .5; sfx.bite(); }
+  else if (!b.prey) f.mode = 'charge';
+  f.max = f.hp; G.foes.push(f); return f;
+}
+function puff(x, y, col, n = 7) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 14 + Math.random() * 34; G.fx.push({ k: 'puff', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, r: 4 + Math.random() * 6, t: 0, d: .5 + Math.random() * .25, col }); } }
+const foeY = f => (f.b.fly ? -46 : 0) - (1 - f.lane) * 44; // offset from the front lane
+const foeH = f => f.b.w * (f.boss ? 2.1 : 1.2) * .42;
+function hurt(f, d) {
+  if (G.focus === f) d *= 1.25;
+  f.hp -= d; f.hit = .12;
+  if (f.hp > 0 || f.dead) return;
+  f.dead = 1; if (G.focus === f) G.focus = null;
+  G.kills++; save.hunted++;
+  const y = foeY(f) - foeH(f), m = f.boss ? 10 : f.b.meat;
+  puff(f.x, y, '#fff3df', f.boss ? 26 : 8); sfx.poof();
+  for (let i = 0; i < Math.min(5, m); i++) G.fx.push({ k: 'meat', x: f.x + i * 8 - 8, y, t: -i * .07, d: .75 });
+  G.meat += m; G.food = Math.min(100, G.food + (f.boss ? 30 : m * 4.5)); G.scrap += 7 + 2 * m; persistSoon = 1; hudDirty = true;
+  if (f.boss || (!G.boss && G.meat >= G.goal)) win();
+}
+let persistSoon = 0, hudDirty = true;
+const canHit = (f, r) => f.x < r && f.x > 60;
+function fire(si) {
+  const g = G.cells[NB + si]; if (!g) return;
+  const s = STATS[g.c], inR = G.foes.filter(f => !f.dead && canHit(f, s.range)); if (!inR.length) { G.cd[si] = .05; return; }
+  const foc = G.focus && inR.includes(G.focus) ? G.focus : null;
+  let ts;
+  if (s.multi) { inR.sort((a, b) => a.x - b.x); ts = inR.slice(0, s.multi); if (foc && !ts.includes(foc)) ts[ts.length - 1] = foc; }
+  else if (foc) ts = [foc];
+  else ts = [g.c === 'long' ? inR.reduce((a, b) => b.hp > a.hp ? b : a) : inR.reduce((a, b) => b.x < a.x ? b : a)];
+  const dmg = s.dmg * Math.pow(GROW, g.t - 1) * power();
+  G.cd[si] += s.cd; G.kick[si] = 1; sfx.shot(g.c);
+  ts.forEach(f => { G.fx.push({ k: 'shot', si, c: g.c, x: f.x, y: foeY(f) - foeH(f), t: 0, d: g.c === 'long' ? .22 : .1, col: TIER[g.t - 1][3] }); });
+  ts.forEach(f => { if (!G.over) hurt(f, dmg); });
+}
+function step(dt) {
+  if (!G || G.over) return;
+  if (!G.started) return;
+  G.t += dt;
+  G.food -= G.drain * dt * (G.L === 1 ? .5 : 1);
+  G.trick += dt; if (G.trick > 1.6) { G.trick = 0; G.scrap++; hudDirty = true; }
+  // arrivals
+  G.next -= dt; const live = G.foes.filter(f => !f.dead).length;
+  if (G.boss && !G.bossOut && G.kills >= 10) { G.bossOut = 1; spawnFoe(G.boss[0], G.boss[1]); G.next = 3; }
+  if (G.next <= 0 && live < 5) {
+    let k = G.pool[Math.random() * G.pool.length | 0];
+    if (G.bossOut && !BEAST[k].prey && Math.random() < .6) k = 'hare';
+    spawnFoe(k); G.next = G.gap * (.75 + Math.random() * .5) * (G.bossOut ? 1.35 : 1);
+  } else if (!live && G.next > .7) G.next = .7;
+  for (const f of G.foes) {
+    if (f.dead) continue;
+    f.ph += dt * f.sp * .16; f.hit = Math.max(0, f.hit - dt);
+    if (f.mode === 'in') { f.x -= f.sp * dt; if (f.x < f.turn) f.mode = 'graze'; }
+    else if (f.mode === 'graze') { f.wait -= dt; if (f.wait < 0) f.mode = 'flee'; }
+    else if (f.mode === 'flee') { f.x += f.sp * 1.5 * dt; if (f.x > 395) { f.dead = 1; f.gone = 1; if (G.focus === f) G.focus = null; } }
+    else { f.x -= f.sp * dt * (f.b.hop ? 2 * Math.max(0, Math.sin(f.ph * 1.6)) * 1.57 : 1);
+      if (f.x < 82) {
+        G.hearts--; G.shake = .4; hudDirty = true; sfx.bite();
+        if (f.boss) f.x += 100; else { f.dead = 1; if (G.focus === f) G.focus = null; puff(f.x, foeY(f) - 14, '#d8b9a4', 6); }
+        if (G.hearts <= 0) { lose('wall'); return; }
+      } }
+  }
+  for (let i = 0; i < 3; i++) { G.cd[i] = Math.max(0, G.cd[i] - dt); G.kick[i] = Math.max(0, G.kick[i] - dt * 7); if (G.cd[i] <= 0) fire(i); if (G.over) return; }
+  G.foes = G.foes.filter(f => !f.dead);
+  if (G.food <= 0) { G.food = 0; lose('food'); }
+}
+function stepFx(dt) { if (!G) return; G.shake = Math.max(0, G.shake - dt); for (const e of G.fx) { e.t += dt; if (e.k === 'puff') { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= .95; e.vy *= .95; } } G.fx = G.fx.filter(e => e.t < e.d); }
+
+/* ================= drawing the hunting ground ================= */
+const cv = $('#cv'), cx = cv.getContext('2d'), sprites = {};
+function sprite(key, svg) {
+  let s = sprites[key];
+  if (!s) { s = sprites[key] = { c: null }; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width * 2; c.height = im.height * 2; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s.c = c; if (key === 'hunter' || key.startsWith('g')) drawPoster(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg()); }
+  return s.c;
+}
+const gunSprite = g => sprite('g' + g.c + g.t + '_' + save.paint, () => gunSVG(g.c, g.t, save.paint));
+const PROP = {
+  ruin(c, x, y, s, r, hole) { const w = s * (.45 + r() * .35), h = s * (.8 + r() * .8); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * .8); c.lineTo(x + w * .2, y - h); c.lineTo(x + w * .35, y - h * .85); c.lineTo(x + w * .6, y - h * .95); c.lineTo(x + w * .75, y - h * .7); c.lineTo(x + w, y - h * .62); c.lineTo(x + w, y); c.fill(); const f = c.fillStyle; c.fillStyle = hole; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (r() < .55) c.fillRect(x + w * (.14 + i * .28), y - h * (.55 - j * .14), w * .14, h * .07); c.fillStyle = f; },
+  mesa(c, x, y, s, r) { const w = s * (1.3 + r()), h = s * (.6 + r() * .6); c.beginPath(); c.moveTo(x - w * .2, y); c.quadraticCurveTo(x + w * .08, y - h * .3, x + w * .12, y - h); c.lineTo(x + w * .45, y - h * 1.06); c.lineTo(x + w * .72, y - h * .94); c.quadraticCurveTo(x + w * .8, y - h * .35, x + w * 1.15, y); c.fill(); },
+  cactus(c, x, y, s) { c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = c.fillStyle; c.lineWidth = s * .13; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - s * .7); c.moveTo(x, y - s * .25); c.lineTo(x - s * .22, y - s * .25); c.lineTo(x - s * .22, y - s * .48); c.moveTo(x, y - s * .34); c.lineTo(x + s * .22, y - s * .34); c.lineTo(x + s * .22, y - s * .6); c.stroke(); },
+  pylon(c, x, y, s) { const h = s * 1.5; c.strokeStyle = c.fillStyle; c.lineWidth = Math.max(1.2, s * .035); c.beginPath(); c.moveTo(x - s * .2, y); c.lineTo(x - s * .04, y - h); c.lineTo(x + s * .04, y - h); c.lineTo(x + s * .2, y); c.moveTo(x - s * .15, y - h * .25); c.lineTo(x + s * .08, y - h * .55); c.moveTo(x + s * .15, y - h * .25); c.lineTo(x - s * .08, y - h * .55); c.moveTo(x - s * .32, y - h * .68); c.lineTo(x + s * .32, y - h * .68); c.moveTo(x - s * .26, y - h * .86); c.lineTo(x + s * .26, y - h * .86); c.moveTo(x - s * .32, y - h * .68); c.quadraticCurveTo(x - s * 1.2, y - h * .45, x - s * 2.1, y - h * .66); c.stroke(); },
+  tree(c, x, y, s, r) { c.strokeStyle = c.fillStyle; c.lineCap = 'round'; const br = (x, y, a, l, w) => { if (l < s * .1) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2); c.stroke(); br(x2, y2, a - .35 - r() * .35, l * .68, w * .62); br(x2, y2, a + .3 + r() * .4, l * .62, w * .62); }; br(x, y, -1.57 + (r() - .5) * .3, s * .42, s * .1); },
+  pine(c, x, y, s, r) { const h = s * (.9 + r() * .6), w = h * .42; for (let i = 0; i < 3; i++) { const t = y - h * (.12 + i * .26), k = 1 - i * .25; c.beginPath(); c.moveTo(x - w * k, t); c.quadraticCurveTo(x, t - h * .08, x + w * k, t); c.lineTo(x, t - h * .42); c.fill(); } c.fillRect(x - h * .04, y - h * .14, h * .08, h * .14); },
+  sign(c, x, y, s, r) { c.save(); c.translate(x, y); c.rotate((r() - .5) * .25); c.fillRect(-s * .3, -s, s * .06, s); c.fillRect(s * .22, -s, s * .06, s); c.fillRect(-s * .5, -s * 1.15, s, s * .5); c.restore(); },
+  bus(c, x, y, s, r, hole) { const w = s * 1.3, h = s * .5; c.beginPath(); c.roundRect(x, y - h * 1.1, w, h, s * .1); c.fill(); c.beginPath(); c.arc(x + w * .22, y - h * .1, h * .22, 0, 7); c.arc(x + w * .78, y - h * .1, h * .22, 0, 7); c.fill(); const f = c.fillStyle; c.fillStyle = hole; for (let i = 0; i < 5; i++) if (r() < .8) c.fillRect(x + w * (.08 + i * .175), y - h * .95, w * .12, h * .32); c.fillStyle = f; },
+  shroom(c, x, y, s) { c.fillRect(x - s * .07, y - s * .6, s * .14, s * .6); c.beginPath(); c.ellipse(x, y - s * .58, s * .4, s * .32, 0, Math.PI, 0); c.fill(); },
+  dome(c, x, y, s, r, hole) { c.beginPath(); c.arc(x, y, s, Math.PI, 0); c.fill(); c.strokeStyle = hole; c.lineWidth = 1.2; c.beginPath(); for (const k of [.35, .7]) { c.ellipse(x, y, s * k, s, 0, Math.PI, 0); } c.moveTo(x - s * .87, y - s * .5); c.lineTo(x + s * .87, y - s * .5); c.stroke(); }
+};
+function backdrop(c, W, H, hz, z, seed, k = 1) { // W,H in units; hz = horizon y
+  const r = rng(seed);
+  let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, z.sky[0]); g.addColorStop(1, z.sky[1]); c.fillStyle = g; c.fillRect(0, 0, W, hz + 2);
+  const sx = W * .68, sy = hz - 42 * k, sr = 30 * k; c.fillStyle = z.sun; c.globalAlpha = .28; c.beginPath(); c.arc(sx, sy, sr * 1.7, 0, 7); c.fill(); c.globalAlpha = .9; c.beginPath(); c.arc(sx, sy, sr, 0, 7); c.fill();
+  c.globalAlpha = .45; c.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { const x = r() * W, y = hz * (.12 + r() * .45), w = (30 + r() * 50) * k; c.beginPath(); c.ellipse(x, y, w, 3.5 * k, 0, 0, 7); c.ellipse(x + w * .3, y - 3 * k, w * .5, 3.5 * k, 0, 0, 7); c.fill(); } c.globalAlpha = 1;
+  const layer = (col, n, s, y) => { c.fillStyle = col; for (let i = 0; i < n; i++) PROP[z.props[(i + seed) % z.props.length]](c, (i + .15 + r() * .6) * W / n, y, s * (.8 + r() * .5), r, z.sky[1]); };
+  layer(z.far, Math.round(W / 62 / k), 38 * k, hz + 1);
+  c.fillStyle = z.far; c.beginPath(); c.moveTo(0, hz + 3); for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, hz - 3 * k - Math.sin(x * .021 + seed) * 4 * k); c.lineTo(W, hz + 6); c.fill();
+  layer(z.mid, Math.round(W / 105 / k), 44 * k, hz + 7 * k);
+  c.fillStyle = z.gnd[0]; c.fillRect(0, hz + 6 * k, W, H - hz); c.fillStyle = z.mid; c.fillRect(0, hz + 1, W, 6 * k); g = c.createLinearGradient(0, hz, 0, H); g.addColorStop(0, z.gnd[0]); g.addColorStop(1, z.gnd[1]); c.fillStyle = g;
+  c.beginPath(); c.moveTo(0, H); c.lineTo(0, hz + 5 * k); for (let x = 0; x <= W + 24; x += 24) c.lineTo(x, hz + (4 + Math.sin(x * .03 + seed * 2) * 2.5) * k); c.lineTo(W, H); c.fill();
+  for (let i = 0; i < 26; i++) { const p = r(), y = hz + 12 * k + p * p * (H - hz), w = (5 + 22 * p) * k; c.globalAlpha = .28; c.fillStyle = i % 3 ? z.gnd[1] : z.sky[1]; c.beginPath(); c.ellipse(r() * W, y, w, w * .13, 0, 0, 7); c.fill(); } c.globalAlpha = 1;
+}
+let view = { W: 360, H: 220, s: 1, d: 1, bg: null, key: '' };
+function layout() {
+  const b = cv.getBoundingClientRect(); if (!b.width) return;
+  const d = Math.min(3, devicePixelRatio || 1), s = Math.min(b.height / 185, b.width / 340), key = [b.width, b.height, d, G && G.z.name].join();
+  if (key === view.key) return;
+  cv.width = b.width * d; cv.height = b.height * d; view = { W: b.width / s, H: b.height / s, s, d, key };
+  const c = view.bg = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.scale(s * d, s * d);
+  backdrop(g, view.W, view.H, view.H - 108, G.z, zoneOf(G.L) * 3 + 1);
+}
+const line = (c, a, b, x, y, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); };
+function plank(c, x, y, w, h, a, col) { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.strokeStyle = OUT; c.lineWidth = 1.8; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 1.5); c.fill(); c.stroke(); c.restore(); }
+function drumstick(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-.6); c.lineJoin = 'round'; c.strokeStyle = OUT; c.fillStyle = '#fff3df'; c.lineWidth = 1.6; c.beginPath(); c.roundRect(4, -1.6, 9, 3.2, 1.4); c.arc(13, -2, 2.1, 0, 7); c.arc(13, 2, 2.1, 0, 7); c.stroke(); c.fill(); c.fillStyle = '#c96a35'; c.beginPath(); c.ellipse(0, 0, 7.5, 5.6, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f0a060'; c.beginPath(); c.ellipse(-2, -2, 3, 1.6, -.3, 0, 7); c.fill(); c.restore(); }
+function drawGun(c, g, x, y, w, kick) { const im = gunSprite(g); if (!im) return; const h = w * 78 / 122; c.save(); c.translate(x - kick * 4, y); c.rotate(-kick * .1); c.drawImage(im, -w * .3, -h * .5, w, h); c.restore(); }
+let clock = 0;
+function render() {
+  if (!G) return; layout(); if (!view.bg) return;
+  const { W, H, s, d } = view, k = W / 360, base = H - 34, c = cx, X = x => x * k;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(view.bg, 0, 0); c.setTransform(s * d, 0, 0, s * d, 0, 0);
+  if (G.shake > 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.translate(Math.sin(clock * 70) * G.shake * 6, Math.cos(clock * 55) * G.shake * 4);
+  // drifting dust
+  c.fillStyle = G.z.sky[1]; c.globalAlpha = .55; for (let i = 0; i < 14; i++) { const x = W - ((clock * (12 + i * 3) + i * 97) % (W + 20)), y = H - 118 + (i * 37 % 100) + Math.sin(clock + i) * 4; c.beginPath(); c.arc(x, y, .8 + i % 3 * .5, 0, 7); c.fill(); } c.globalAlpha = 1;
+  // camp: fire, posts, hunter
+  const fx = 14, fy = base - 28; c.fillStyle = 'rgba(255,170,70,.25)'; c.beginPath(); c.arc(fx, fy - 6, 22 + Math.sin(clock * 9) * 2, 0, 7); c.fill();
+  for (const [r, col] of [[9, '#ff7a35'], [5.500, '#ffd75a']]) { c.fillStyle = col; c.beginPath(); c.moveTo(fx - r, fy); c.quadraticCurveTo(fx - r, fy - r * 1.2, fx + Math.sin(clock * 11) * 2, fy - r * 2.3 - Math.sin(clock * 13) * 2); c.quadraticCurveTo(fx + r, fy - r, fx + r, fy); c.fill(); }
+  plank(c, fx, fy + 1, 24, 5, .2, '#6d3820'); plank(c, fx, fy + 1, 24, 5, -.25, '#8a4b2a');
+  const gp = [[46, base - 34], [66, base - 64], [66, base - 8]];
+  c.fillStyle = 'rgba(36,16,26,.3)'; c.beginPath(); c.ellipse(34, base - 5, 18, 4, 0, 0, 7); c.fill();
+  // back turret post
+  if (G.slots > 1) { plank(c, 66, base - 48, 5, 30, 0, '#6d3820'); if (G.cells[NB + 1]) drawGun(c, G.cells[NB + 1], gp[1][0], gp[1][1], 46, G.kick[1]); }
+  const hs = sprite('hunter', () => HUNTER); if (hs) c.drawImage(hs, 12, base - 70 + Math.sin(clock * 2.4) * .8, 49, 67);
+  if (G.cells[NB]) { drawGun(c, G.cells[NB], gp[0][0], gp[0][1], 52, G.kick[0]); c.fillStyle = '#c98a5e'; c.strokeStyle = OUT; c.lineWidth = 1.6; c.beginPath(); c.arc(gp[0][0] - 1 - G.kick[0] * 4, gp[0][1] + 7, 4, 0, 7); c.fill(); c.stroke(); }
+  // creatures, back lane first
+  const fs = G.foes.slice().sort((a, b) => a.lane - b.lane);
+  for (const f of fs) {
+    if (f.dead) continue;
+    const w = f.b.w * (f.boss ? 2.1 : 1.2) * (.86 + f.lane * .2), y = base + foeY(f) + 6, x = X(f.x);
+    const still = f.mode === 'graze', im = sprite('b' + f.k + (still ? 0 : (Math.floor(f.ph) & 1)) + (f.boss ? 'B' : ''), () => beastSVG(f.k, still ? 0 : (Math.floor(f.ph) & 1), f.boss));
+    // warm the other frame
+    sprite('b' + f.k + '1' + (f.boss ? 'B' : ''), () => beastSVG(f.k, 1, f.boss)); sprite('b' + f.k + '0' + (f.boss ? 'B' : ''), () => beastSVG(f.k, 0, f.boss));
+    const hop = f.b.fly ? Math.sin(clock * 5 + f.ph) * 5 : f.b.hop ? -Math.max(0, Math.sin(f.ph * 1.6)) * 16 : f.k === 'hare' && !still ? -Math.abs(Math.sin(f.ph * 1.57)) * 7 : -Math.abs(Math.sin(f.ph * 1.57)) * 2;
+    c.fillStyle = 'rgba(36,16,26,.28)'; c.beginPath(); c.ellipse(x, y + (f.b.fly ? 44 : 0), w * .36, w * .07, 0, 0, 7); c.fill();
+    if (G.focus === f) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = clock * 20; c.beginPath(); c.ellipse(x, y - w * .38 + hop, w * .56, w * .5, 0, 0, 7); c.stroke(); c.setLineDash([]); }
+    if (im) { c.save(); c.translate(x + (f.hit > 0 ? 2 : 0), y + hop); if (f.mode === 'flee') c.scale(-1, 1); if (f.hit > 0) c.scale(1.06, .94); c.drawImage(im, -w / 2, -w * .94, w, w); c.restore(); }
+    if (f.hp < f.max || f.boss) { const bw = f.boss ? 74 : 28, by = y - w * .86 + (f.b.fly ? hop : 0); c.fillStyle = OUT; c.fillRect(x - bw / 2 - 1.2, by - 1.2, bw + 2.4, f.boss ? 7.4 : 5.4); c.fillStyle = f.b.prey ? '#8df29a' : '#ff6452'; c.fillRect(x - bw / 2, by, bw * Math.max(0, f.hp / f.max), f.boss ? 5 : 3); }
+  }
+  // front turret, wall
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { const bx = 84 + i * 2.2 + j * 1.5, by = base - 46 + i * 11 - j * 8; c.fillStyle = (i + j) % 2 ? '#d9b27a' : '#c4965c'; c.strokeStyle = OUT; c.lineWidth = 1.8; c.beginPath(); c.roundRect(bx - 10, by - 5, 20, 10, 5); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(bx - 5, by - 2.6, 8, 1.6); }
+  if (G.slots > 2 && G.cells[NB + 2]) drawGun(c, G.cells[NB + 2], gp[2][0], gp[2][1], 46, G.kick[2]);
+  // effects
+  c.lineCap = 'round';
+  for (const e of G.fx) {
+    if (e.t < 0) continue; const p = e.t / e.d;
+    if (e.k === 'shot') { const [gx, gy] = gp[e.si], ox = gx + 32, oy = gy - 1, tx = X(e.x), ty = base + e.y; c.globalAlpha = 1 - p;
+      if (e.c === 'quick') { const a = Math.min(1, p * 1.6); line(c, ox + (tx - ox) * a * .6, oy + (ty - oy) * a * .6, ox + (tx - ox) * Math.min(1, a + .35), oy + (ty - oy) * Math.min(1, a + .35), 2.4, '#fff6cf'); }
+      else { line(c, ox, oy, tx, ty, e.c === 'long' ? 5 * (1 - p) + 1 : 2, e.col); line(c, ox, oy, tx, ty, 1.2, '#fff'); }
+      if (p < .5) { c.fillStyle = '#ffe066'; c.beginPath(); c.arc(ox, oy, 6 - p * 6, 0, 7); c.fill(); } c.globalAlpha = 1; }
+    else if (e.k === 'puff') { c.globalAlpha = 1 - p; c.fillStyle = e.col; c.beginPath(); c.arc(X(e.x), base + e.y, e.r * (1 - p * .4), 0, 7); c.fill(); c.globalAlpha = 1; }
+    else if (e.k === 'meat') { const q = p * p, x = X(e.x) + (W * .3 - X(e.x)) * q, y = base + e.y - Math.sin(p * 3.14) * 26 + (H - base - e.y) * q; drumstick(c, x, y, 1.25); }
+  }
+}
+function drawPoster() {
+  if (!$('#home').classList.contains('on')) return;
+  const p = $('#poster'), b = p.getBoundingClientRect(); if (!b.width) return;
+  const d = Math.min(3, devicePixelRatio || 1); p.width = b.width * d; p.height = b.height * d; const c = p.getContext('2d'); c.scale(d, d);
+  const W = b.width, H = b.height, z = CHAPTERS[zoneOf(save.level) - 1], bot = document.querySelector('.homebot').offsetHeight, hz = H - bot - Math.min(110, H * .12), k = Math.min(2, Math.max(1.1, H / 520));
+  backdrop(c, W, H, hz, z, 4, k);
+  const g = c.createLinearGradient(0, hz + 30, 0, H); g.addColorStop(0, 'rgba(43,20,32,0)'); g.addColorStop(.45, 'rgba(43,20,32,.94)'); g.addColorStop(1, '#2b1420'); c.fillStyle = g; c.fillRect(0, hz + 30, W, H);
+  const foot = H - bot + 6, hh = Math.max(90, Math.min(H * .34, 330, foot - document.querySelector('.hometop').offsetHeight - 10)), x0 = W / 2 - hh * .62;
+  const best = bestGun(), hs = sprite('hunter', () => HUNTER);
+  c.fillStyle = 'rgba(36,16,26,.4)'; c.beginPath(); c.ellipse(x0 + hh * .35, foot - 6, hh * .34, hh * .05, 0, 0, 7); c.fill();
+  if (hs) c.drawImage(hs, x0, foot - hh, hh * .727, hh);
+  const im = gunSprite(best); if (im) { const gw = hh * .95; c.save(); c.translate(x0 + hh * .5, foot - hh * .5); c.rotate(-.12); c.drawImage(im, -gw * .32, -gw * .32, gw, gw * .64); c.restore(); }
+  c.fillStyle = '#c98a5e'; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.arc(x0 + hh * .5, foot - hh * .42, hh * .05, 0, 7); c.fill(); c.stroke();
+}
+const bestGun = () => { let r = { c: 'quick', t: 1 }; CK.forEach(c => { if ((save.best[c] || 0) >= r.t) r = { c, t: save.best[c] }; }); return r; };
+
+/* ================= screens ================= */
+const show = id => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+const ov = (id, on) => { if (on) $('#toast').classList.remove('on'); $('#' + id).classList.toggle('on', on); };
+const paused = () => !!document.querySelector('.ov.on');
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1700); }
+
+const cellEls = [], slotsEl = $('#slots'), boardEl = $('#board');
+for (let i = 0; i < N; i++) { const c = el('div', i < NB ? 'cell' : 'slot'); c.dataset.i = i; (i < NB ? boardEl : slotsEl).appendChild(c); cellEls.push(c); }
+const locked = i => i >= NB && i - NB >= G.slots;
+function renderCell(i, anim) {
+  const c = cellEls[i], it = G.cells[i];
+  c.className = (i < NB ? 'cell' : 'slot' + (locked(i) ? ' lock' : '')) + (i === sel ? ' sel' : '');
+  c.innerHTML = it ? tileHTML(it) : i < NB ? '' : locked(i) ? 'Opens on<br>day ' + (i === NB + 1 ? 3 : 8) : 'Drag a<br>gun here';
+  if (anim) { void c.offsetWidth; c.classList.add(anim); }
+}
+function buildSupply() {
+  const s = $('#supply'); s.innerHTML = '';
+  G.chains.forEach(c => { const b = el('button', 'crate', gunSVG(c, G.tier, save.paint, 1) + `<span>${CHAINS[c].name}</span><span style="display:flex;gap:3px;align-items:center;font-size:13px"><i class="nut" style="width:12px;height:12px"></i>${COST}</span>`); b.setAttribute('aria-label', `Build a ${CHAINS[c].name} gun for ${COST} scrap`); b.onclick = () => spawn(c, b); s.appendChild(b); });
+  const bin = el('button', 'bin', '<svg viewBox="0 0 40 40" width="24" height="24"><path d="M10 12h20l-2 22H12z M8 10h24 M16 10V6h8v4" stroke="#ffb8a6" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>Scrap it'); bin.id = 'bin';
+  bin.onclick = () => { if (sel >= 0) { const x = sel; sel = -1; trash(x); } else toast('Drag a gun here to turn it back into scrap'); }; s.appendChild(bin);
+}
+function renderHud() {
+  hudDirty = false;
+  $('#sScrap').textContent = G.scrap;
+  $('#hearts').innerHTML = Array.from({ length: G.maxHearts }, (_, i) => HEART(i < G.hearts)).join('');
+  $('#gGoal').textContent = G.boss ? (G.bossOut ? 'Boss!' : `Boss in ${Math.max(0, 10 - G.kills)}`) : `Catch ${Math.min(G.meat, G.goal)}/${G.goal}`;
+  document.querySelectorAll('.crate').forEach(b => b.classList.toggle('dry', G.scrap < COST));
+}
+function startLevel(L) {
+  G = genLevel(L); sel = -1; ['win', 'fail', 'pause'].forEach(x => ov(x, false)); show('game');
+  $('#gLvl').textContent = 'Day ' + L; $('#gChap').textContent = G.z.name;
+  buildSupply(); for (let i = 0; i < N; i++) renderCell(i); renderHud(); updateTip(); layout();
+}
+function play(L) { const ch = chapOf(L); if (L <= 100 && (L - 1) % 10 === 0 && !save.seen.includes('i' + ch)) runStory(ch, 'intro', () => { save.seen.push('i' + ch); persist(); startLevel(L); }); else startLevel(L); }
+
+function updateTip() {
+  if (!G) return; const L = G.L, eq = G.cells.slice(NB).filter(Boolean).length, pair = findPair(); let t = '';
+  if (!G.started) t = L === 1 ? (pair ? 'Drag one gun onto its twin to merge them' : 'Drag your gun into the green slot to start') : L === 3 ? 'A second gun slot is open' : L === 4 ? 'New: Scatter guns hit three creatures at once' : L === 8 ? 'Your third gun slot is open' : L === 11 ? 'New: Long guns hit hard from far away' : G.boss ? `${G.boss[1]} is near. Merge first, then equip` : 'Merge, then equip a gun to start';
+  else if (L === 1) t = G.scrap >= COST ? 'Tap the Quick crate to build another gun' : pair ? 'Merge matching guns to hit harder' : '';
+  else if (L === 2) t = 'Tap a creature to aim every gun at it';
+  else if (L === 3 && eq < 2) t = 'Fill both gun slots';
+  $('#tip').textContent = t;
+}
+/* --- moves --- */
+function spawn(c, btn) {
+  if (!G || G.over) return; const no = m => { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); sfx.bad(); toast(m); };
+  if (G.scrap < COST) return no('Not enough scrap. Hunt to earn more');
+  let i = -1; for (let j = NB - 1; j >= 0; j--) if (!G.cells[j]) { i = j; break; }
+  if (i < 0) return no('Rack full! Merge guns or scrap one');
+  G.scrap -= COST; G.cells[i] = { c, t: Math.min(MAXT, G.tier + (Math.random() < save.up.luck * .06 ? 1 : 0)) }; note(G.cells[i]);
+  if (sel >= 0) { const s = sel; sel = -1; renderCell(s); }
+  renderCell(i, 'drop'); renderHud(); sfx.drop(); updateTip();
+}
+function note(g) { if ((save.best[g.c] || 0) < g.t) { save.best[g.c] = g.t; persistSoon = 1; if (g.t > 1) toast('New gun: ' + CHAINS[g.c].guns[g.t - 1][0]); } }
+function moveItem(from, to) {
+  if (from === to || !G || G.over || locked(to)) { if (G && locked(to)) toast('That slot opens later'); return false; }
+  const a = G.cells[from], b = G.cells[to]; if (!a) return false;
+  if (b && b.c === a.c && b.t === a.t && a.t < MAXT) {
+    const n = G.cells[to] = { c: a.c, t: a.t + 1 }; G.cells[from] = null; renderCell(from); renderCell(to, 'pop'); sfx.merge(a.t); note(n);
+    if (n.t === MAXT) { save.coins += 25; persistSoon = 1; toast('Masterpiece! +25 coins'); }
+  } else { G.cells[to] = a; G.cells[from] = b || null; renderCell(from, b ? 'drop' : null); renderCell(to, 'drop'); if (to >= NB) sfx.equip(); }
+  if (!G.started && G.cells.slice(NB).some(Boolean)) G.started = true;
+  updateTip(); return true;
+}
+function equip(from) { // dropped on the hunting ground: best slot for it
+  const a = G.cells[from]; if (!a || from >= NB) return; let to = -1, w = 99;
+  for (let i = 0; i < G.slots; i++) { const g = G.cells[NB + i], v = !g ? 0 : g.c === a.c && g.t === a.t && a.t < MAXT ? -1 : g.t; if (v < w) { w = v; to = NB + i; } }
+  moveItem(from, to);
+}
+function trash(i) { const it = G.cells[i]; if (!it) return; if (i >= NB && G.cells.slice(NB).filter(Boolean).length < 2) { toast('Keep one gun ready'); return; } G.cells[i] = null; G.scrap += Math.min(80, Math.round(COST * .5 * Math.pow(2, it.t - G.tier))); renderCell(i); renderHud(); tone(200, .1, 'triangle', .08, .6); updateTip(); }
+function findPair() { const seen = {}; let best = null, bt = 99; for (let i = N - 1; i >= 0; i--) { const b = G.cells[i]; if (!b || b.t >= MAXT) continue; const k = b.c + b.t; if (k in seen) { if (b.t < bt) { bt = b.t; best = i >= NB ? [seen[k], i] : [i, seen[k]]; } } else seen[k] = i; } return best; }
+function findEquip() { let bi = -1, wi = -1, wt = 99; for (let i = 0; i < NB; i++) if (G.cells[i] && (bi < 0 || G.cells[i].t > G.cells[bi].t)) bi = i; for (let i = NB; i < NB + G.slots; i++) { const t = G.cells[i] ? G.cells[i].t : 0; if (t < wt) { wt = t; wi = i; } } return bi >= 0 && G.cells[bi].t > wt ? [bi, wi] : null; }
+function hint() {
+  const p = findPair(), e = findEquip(), h = p || e; toast(p ? 'Merge these two' : e ? 'Put this gun in a slot' : G.scrap >= COST ? 'Build a gun from a crate' : 'Hunt for more scrap');
+  if (h) h.forEach(i => { const c = cellEls[i]; c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); });
+}
+/* --- end of day --- */
+function win() {
+  if (G.over) return; G.over = true; const g = G, L = g.L, lost = g.maxHearts - g.hearts, stars = lost <= 0 ? 3 : lost === 1 ? 2 : 1;
+  const base = Math.round((20 + Math.min(L, 120) * 3) * (1 + .2 * save.up.tips) * (L > 100 ? 1.5 : 1) * (g.boss ? 1.5 : 1)), coins = Math.round(base * (1 + (stars - 1) * .25)) * (M.has('hunter_pass') ? 2 : 1);
+  g.winCoins = coins; save.clears++; save.coins += coins; save.stars[L] = Math.max(save.stars[L] || 0, stars); save.level = Math.max(save.level, L + 1); persist(); sfx.win(); renderHud();
+  $('#wTitle').textContent = g.boss ? g.boss[1] + ' is beaten!' : 'Everybody eats!';
+  $('#wStars').innerHTML = [1, 2, 3].map(s => `<span class="${s <= stars ? 's' : ''}">\u2605</span>`).join('');
+  $('#wText').textContent = ['The camp is fed for another day.', 'Milo is on his third helping.', 'Gus is telling the story already.', 'Dot is polishing your guns.'][L % 4] + (stars < 3 ? ' Keep every heart to earn 3 stars.' : '');
+  $('#wCoins').innerHTML = `<i class="coin"></i>+${coins}`;
+  const wd = $('#wDouble'); wd.hidden = !M.on; wd.disabled = false; wd.textContent = M.adFree() ? 'Double coins (ad-free bonus)' : 'Watch an ad: double coins';
+  setTimeout(() => { if (G !== g) return; const ch = chapOf(L); if (L <= 100 && L % 10 === 0 && !save.seen.includes('o' + ch)) runStory(ch, 'outro', () => { save.seen.push('o' + ch); persist(); ov('win', true); }, true); else ov('win', true); }, 900);
+}
+function lose(why) {
+  if (G.over) return; G.over = true; const g = G; persist(); sfx.bad(); renderHud();
+  $('#fTitle').textContent = why === 'food' ? 'The food ran out' : 'The camp was raided'; $('#fText').textContent = why === 'food' ? 'Everyone goes to bed hungry. Merge higher and hunt faster to keep the bar up.' : 'Too many beasts got past the wall. Tap a charging creature to aim every gun at it.';
+  setTimeout(() => { if (G !== g) return; $('#fMore').disabled = save.coins < 60; $('#fAd').hidden = !M.on; $('#fAd').textContent = M.adFree() ? 'Free second wind (ad-free bonus)' : 'Watch an ad: second wind'; ov('fail', true); }, 600);
+}
+function revive() { G.over = false; G.food = 100; G.hearts = Math.max(2, G.hearts); G.scrap += 40; G.foes.forEach(f => { f.x = Math.max(f.x, 300); }); ov('fail', false); renderHud(); toast('Second wind! +40 scrap'); }
+
+/* --- story --- */
+const trophySVG = i => `<svg viewBox="0 0 120 110" width="84" height="77"><path d="M10 14 Q60 -4 110 14 L102 74 Q60 112 18 74Z" fill="#8a4b2a" ${st}/><path d="M20 20 Q60 6 100 20 L94 68 Q60 98 26 68Z" fill="#c98a4a"/><g transform="translate(18 14) scale(.82)">${beastSVG(CHAPTERS[i].boss[0], 0, 1).replace('width="208" height="208"', 'width="104" height="104"')}</g></svg>`;
+function runStory(ch, part, done, reward) {
+  const lines = STORY[ch - 1][part]; let k = 0, given = false; $('#sChap').textContent = `Chapter ${ch}: ${CHAPTERS[ch - 1].name}` + (part === 'outro' ? ' complete' : ''); $('#sUnlock').innerHTML = '';
+  const step = () => {
+    if (k >= lines.length) {
+      if (reward && !given && !save.trophies.includes(ch)) { given = true; save.trophies.push(ch); persist(); $('#sLine').textContent = ''; $('#sUnlock').innerHTML = `<div class="unlock">${trophySVG(ch - 1)}<div><b>Trophy: ${CHAPTERS[ch - 1].boss[1]}</b><br>All your guns now do 3% more damage, forever.</div></div>`; sfx.win(); return; }
+      ov('story', false); done(); return;
+    }
+    const [who, mood, text] = lines[k++], c = CAST[who]; $('#sFace').innerHTML = castFace(who, mood); $('#sName').textContent = c.name; $('#sRole').textContent = c.role; $('#sLine').textContent = text; tone(500 + Math.random() * 200, .05, 'triangle', .04);
+  };
+  $('#sNext').onclick = step; $('#sSkip').onclick = () => { k = lines.length; step(); };
+  ov('story', true); step();
+}
+
+/* --- drag, tap --- */
+let drag = null;
+function targetAt(x, y) { const e = document.elementFromPoint(x, y); if (!e) return null; const c = e.closest('.cell,.slot'); if (c) return { cell: +c.dataset.i }; if (e.closest('#bin')) return { bin: true }; if (e.closest('#hunt')) return { hunt: true }; return null; }
+const clearHot = () => document.querySelectorAll('.hot').forEach(x => x.classList.remove('hot'));
+const wrap = $('.wrap');
+wrap.addEventListener('pointerdown', e => {
+  if (!G || G.over || drag) return; const cell = e.target.closest('.cell,.slot'); if (!cell) return; const i = +cell.dataset.i;
+  if (!G.cells[i]) { if (sel >= 0) { const s = sel; sel = -1; if (!moveItem(s, i)) renderCell(s); } return; }
+  drag = { i, x: e.clientX, y: e.clientY, id: e.pointerId, it: G.cells[i] }; try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+});
+wrap.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.g && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
+    const w = cellEls[0].getBoundingClientRect().width; drag.g = el('div', 'ghost', tileHTML(drag.it)); drag.g.style.width = drag.g.style.height = w + 'px'; document.body.appendChild(drag.g); cellEls[drag.i].classList.add('from');
+    if (sel >= 0) { const s = sel; sel = -1; renderCell(s); cellEls[drag.i].classList.add('from'); }
+  }
+  if (drag.g) { drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; clearHot(); const t = targetAt(e.clientX, e.clientY); if (t && t.cell != null && t.cell !== drag.i && !locked(t.cell)) cellEls[t.cell].classList.add('hot'); if (t && t.bin) $('#bin').classList.add('hot'); }
+});
+function endDrag(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; clearHot(); if (d.g) d.g.remove(); cellEls[d.i].classList.remove('from');
+  if (cancel || !G || G.over || G.cells[d.i] !== d.it) return;
+  if (!d.g) { if (sel === d.i) { sel = -1; renderCell(d.i); } else if (sel >= 0) { const s = sel; sel = -1; renderCell(s); moveItem(s, d.i); } else { sel = d.i; renderCell(d.i); } return; }
+  const t = targetAt(e.clientX, e.clientY); if (!t) return; if (t.cell != null) moveItem(d.i, t.cell); else if (t.bin) trash(d.i); else if (t.hunt) equip(d.i);
+}
+wrap.addEventListener('pointerup', e => endDrag(e, false)); wrap.addEventListener('pointercancel', e => endDrag(e, true));
+cv.addEventListener('pointerdown', e => {
+  if (!G || G.over) return; if (sel >= 0) { const s = sel; sel = -1; renderCell(s); equip(s); return; }
+  const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / view.s, y = (e.clientY - b.top) / view.s, k = view.W / 360, base = view.H - 34; let best = null, bd = 48;
+  for (const f of G.foes) { if (f.dead) continue; const d = Math.hypot(f.x * k - x, base + foeY(f) - foeH(f) - y) - (f.boss ? 40 : 0); if (d < bd) { bd = d; best = f; } }
+  if (best) { G.focus = best; tone(700, .05, 'square', .04); }
+});
+
+/* ================= home and menus ================= */
+function home() {
+  G = null; show('home'); ['win', 'fail', 'pause'].forEach(x => ov(x, false)); const L = save.level, ch = chapOf(L);
+  $('#hCoins').textContent = save.coins; $('#hHunted').textContent = save.hunted; $('#hStars').textContent = totalStars(); $('#bPlay').textContent = 'Hunt: day ' + L;
+  $('#hChap').textContent = L > 100 ? 'You reached the Green Valley. The hunt goes on, day after day.' : L % 10 === 0 ? `Chapter ${ch}: ${CHAPTERS[ch - 1].name}. ${CHAPTERS[ch - 1].boss[1]} is waiting.` : `Chapter ${ch}: ${CHAPTERS[ch - 1].name}. Boss on day ${ch * 10}.`;
+  $('#bSound').textContent = $('#pSound').textContent = 'Sound: ' + (save.muted ? 'off' : 'on'); drawPoster();
+}
+function renderShop() {
+  $('#uCoins').textContent = save.coins; const l = $('#uList'); l.innerHTML = '';
+  UPS.forEach(u => { const n = save.up[u.k], maxed = n >= u.max, cost = u.cost[n], it = el('div', 'item', `<div class="tx"><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</div></div>`), b = el('button', 'btn ' + (maxed ? 'alt' : 'gold'), maxed ? 'Max' : `<i class="coin"></i>${cost}`);
+    b.disabled = maxed || save.coins < cost; b.onclick = () => { if (save.coins < cost) return; save.coins -= cost; save.up[u.k]++; persist(); sfx.win(); renderShop(); }; it.appendChild(b); l.appendChild(it); });
+}
+let labTab = 'G';
+function renderLab() {
+  $('#lCoins').textContent = save.coins; const g = $('#lGrid'); g.innerHTML = ''; ['G', 'P', 'T'].forEach(t => $('#t' + t).classList.toggle('on', t === labTab));
+  if (labTab === 'G') { $('#lNote').textContent = 'Every scrap gun you have built so far.'; CK.forEach(c => { g.appendChild(el('div', '', `<b>${CHAINS[c].name}</b> <small style="color:var(--dim);font-size:14px">${CHAINS[c].role}</small>`)).style.cssText = 'grid-column:1/-1;text-align:left;margin-top:6px'; CHAINS[c].guns.forEach((n, i) => { const have = (save.best[c] || 0) > i; const x = el('div', 'gi' + (have ? '' : ' lock'), gunSVG(c, i + 1, save.paint, 1) + `<span>${have ? n[0] : 'Tier ' + (i + 1)}</span>`); if (!have) x.querySelector('svg').style.filter = 'brightness(0)'; g.appendChild(x); }); }); }
+  else if (labTab === 'P') { $('#lNote').textContent = 'A paint job covers every gun. It is just for looks.'; const s = bestGun(); PAINTS.forEach((p, i) => { const have = save.paints.includes(i), b = el('button', 'gi' + (save.paint === i ? ' on' : '') + (have || save.coins >= p.cost ? '' : ' lock'), gunSVG(s.c, Math.max(3, s.t), i, 1) + `<span>${p.name}</span><span>${have ? save.paint === i ? 'In use' : 'Owned' : `<i class="coin" style="width:13px;height:13px;vertical-align:-2px"></i> ${p.cost}`}</span>`);
+    b.onclick = () => { if (!have) { if (save.coins < p.cost) { toast('Need ' + (p.cost - save.coins) + ' more coins'); return; } save.coins -= p.cost; save.paints.push(i); sfx.win(); } save.paint = i; persist(); renderLab(); }; g.appendChild(b); }); }
+  else { $('#lNote').textContent = `Each boss trophy adds 3% damage. You have ${save.trophies.length} of 10.`; CHAPTERS.forEach((c, i) => { const have = save.trophies.includes(i + 1), x = el('div', 'gi' + (have ? '' : ' lock'), trophySVG(i) + `<span>${have ? c.boss[1] : 'Day ' + (i + 1) * 10}</span>`); x.firstChild.style.height = '78px'; if (!have) x.querySelector('g').style.filter = 'brightness(0)'; g.appendChild(x); }); }
+}
+function renderRecap() {
+  const l = $('#rList'); l.innerHTML = '';
+  CHAPTERS.forEach((c, i) => { const ch = i + 1, open = save.seen.includes('i' + ch), it = el('div', 'item', `<div class="tx"><b>Chapter ${ch}: ${open ? c.name : 'Unknown'}</b><small>${open ? `Days ${i * 10 + 1} to ${ch * 10}` : `Reach day ${i * 10 + 1}`}</small></div>`);
+    if (open) { const b = el('button', 'btn alt', 'Replay'); b.onclick = () => { ov('recap', false); runStory(ch, 'intro', () => { if (save.seen.includes('o' + ch)) runStory(ch, 'outro', () => {}); }); }; it.appendChild(b); } l.appendChild(it); });
+}
+const HOW = ['Tap a <b>crate</b> to build a gun. Each one costs 10 scrap.', 'Drag a gun onto a <b>matching</b> gun to merge them into a stronger one.', 'Drag your best guns into the <b>green slots</b>. They fire by themselves. The hunt starts when you equip the first one.', 'Hunt enough food to finish the day. The <b>food bar</b> is always dropping, and every catch fills it back up and earns scrap.', 'Creatures with a green bar run away. Creatures with a red bar <b>charge the camp</b> and cost a heart.', 'Tap a creature to aim every gun at it for 25% more damage.', 'Rack full? Drag spare guns to <b>Scrap it</b>. Stuck? Tap <b>?</b> for a hint. A boss waits every 10 days.'];
+$('#howList').innerHTML = $('#howList2').innerHTML = HOW.map(h => `<li>${h}</li>`).join('');
+function toggleSound() { save.muted = !save.muted; persist(); $('#bSound').textContent = $('#pSound').textContent = 'Sound: ' + (save.muted ? 'off' : 'on'); }
+const on = (id, f) => { $('#' + id).onclick = f; };
+on('bPlay', () => play(save.level)); on('bUp', () => { renderShop(); ov('shop', true); }); on('uClose', () => { ov('shop', false); home(); });
+on('bLab', () => { labTab = 'G'; renderLab(); ov('lab', true); }); ['G', 'P', 'T'].forEach(t => on('t' + t, () => { labTab = t; renderLab(); })); on('lClose', () => { ov('lab', false); home(); });
+on('bStory', () => { renderRecap(); ov('recap', true); }); on('rClose', () => ov('recap', false)); on('bSound', toggleSound); on('pSound', toggleSound);
+function grant(p) {
+  if (p.coins) save.coins += p.coins;
+  if (p.id === 'hunter_pack') { save.coins += 1500; [1, 3].forEach(i => { if (!save.paints.includes(i)) save.paints.push(i); }); }
+  persist(); sfx.win(); toast(p.name + ' added!'); if ($('#store').classList.contains('on')) renderStore(); if ($('#home').classList.contains('on')) home();
+}
+M.setGranter(grant);
+function renderStore() {
+  $('#stCoins').textContent = save.coins; const l = $('#stList'); l.innerHTML = '';
+  M.products.forEach(p => { const own = p.once && M.has(p.id); if (!own && !M.canSell(p.id)) return; const tag = p.once ? '<span class="tag">Restorable</span>' : '<span class="tag warn">Need Google Play to Restore</span>';
+    const ic = p.coins ? '<i class="coin" style="width:38px;height:38px"></i>' : p.id === 'adfree' ? '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#ff8a3c" stroke-width="9"/><path d="M24 76 L76 24" stroke="#ff8a3c" stroke-width="9"/><text x="50" y="60" font-size="26" font-weight="900" text-anchor="middle" fill="#fff" font-family="system-ui">AD</text></svg>' : gunSVG(p.id === 'hunter_pass' ? 'long' : 'quick', p.id === 'hunter_pass' ? 8 : 5, p.id === 'hunter_pass' ? 9 : 3);
+    const it = el('div', 'item', `<div class="ic">${ic}</div><div class="tx"><b>${p.name}</b><small>${p.desc}</small><br>${p.best ? '<span class="tag best">Best value</span> ' : ''}${tag}</div>`), b = el('button', 'btn ' + (own ? 'alt' : 'gold'), own ? 'Owned' : p.price); b.disabled = own; b.onclick = () => { b.disabled = true; M.buy(p.id).then(renderStore); }; it.appendChild(b); l.appendChild(it); });
+}
+on('bShop', () => { renderStore(); ov('store', true); }); on('stClose', () => { ov('store', false); home(); }); on('stRestore', () => M.restore().then(n => { toast(n ? 'Purchases restored' : 'Nothing to restore'); renderStore(); })); if (!M.on) { $('#bShop').hidden = true; $('#bShop').parentElement.style.gridTemplateColumns = '1fr 1fr'; }
+on('bHow', () => ov('how', true)); on('howOk', () => ov('how', false)); on('gPause', () => { if (G && !G.over) ov('pause', true); }); on('pResume', () => ov('pause', false)); on('pRetry', () => startLevel(G.L)); on('pHome', () => { persist(); home(); }); on('gHint', () => { if (G && !G.over) hint(); });
+// a short ad after every 3rd cleared day (never for ad-free players)
+const afterLevel = fn => { const due = G && G.over && !G.adDone && save.clears > 0 && save.clears % 3 === 0; if (G) G.adDone = true; (due ? M.breakAd() : Promise.resolve()).then(fn); };
+on('wDouble', () => { const b = $('#wDouble'); b.disabled = true; M.reward().then(ok => { if (!ok) { b.disabled = false; toast('Watch the whole ad to get the reward'); return; } save.coins += G.winCoins; persist(); $('#wCoins').innerHTML = `<i class="coin"></i>+${G.winCoins * 2}`; b.hidden = true; sfx.win(); }); });
+on('fAd', () => { const b = $('#fAd'); b.disabled = true; M.reward().then(ok => { b.disabled = false; if (!ok) { toast('Watch the whole ad to get the reward'); return; } revive(); }); });
+on('wNext', () => afterLevel(() => { ov('win', false); play(save.level); })); on('wHome', () => afterLevel(home)); on('fRetry', () => startLevel(G.L)); on('fHome', home);
+on('fMore', () => { if (save.coins < 60) return; save.coins -= 60; persist(); revive(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); if (G && !G.over && $('#game').classList.contains('on') && !paused()) ov('pause', true); } });
+addEventListener('resize', () => { if (!G) drawPoster(); });
+
+/* testing: tap the "Polaris Puzzle" label 5 times fast, or open with #admin */
+let taps = [];
+$('#brandk').addEventListener('click', () => { const t = Date.now(); taps = taps.filter(x => t - x < 1500); taps.push(t); if (taps.length >= 5) { taps = []; openAdmin(); } });
+function openAdmin() { if (CFG.RELEASE) return; $('#aLvl').value = save.level; ov('admin', true); }
+on('aClose', () => { ov('admin', false); home(); }); on('aGo', () => { const v = Math.max(1, Math.min(300, +$('#aLvl').value || 1)); save.level = v; for (let c = 1; c <= 10; c++) { if ((c - 1) * 10 + 1 < v && !save.seen.includes('i' + c)) save.seen.push('i' + c); if (c * 10 < v) { if (!save.seen.includes('o' + c)) save.seen.push('o' + c); if (!save.trophies.includes(c)) save.trophies.push(c); } } persist(); ov('admin', false); home(); });
+on('aBuys', () => { M.resetTest(); toast('Test purchases cleared'); }); on('aCoins', () => { save.coins += 1000; persist(); toast('+1000 coins'); });
+on('aAll', () => { save.paints = PAINTS.map((_, i) => i); CK.forEach(c => { save.best[c] = 8; }); save.trophies = CHAPTERS.map((_, i) => i + 1); persist(); toast('Everything unlocked'); }); on('aReset', () => { save = fresh(); persist(); ov('admin', false); home(); toast('Progress erased'); });
+
+if (/\/games\//.test(location.pathname)) { $('#hubLink').hidden = false; if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {}); }
+/* ================= main loop ================= */
+let last = 0, manual = false, saveT = 0;
+function hudTick() {
+  if (!G) return; const f = $('#food'); f.firstElementChild.style.transform = `scaleX(${Math.max(0, G.food / 100)})`; f.classList.toggle('low', G.food < 30);
+  if (hudDirty) { renderHud(); updateTip(); }
+}
+function frame(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+  if (G && !manual) { if (!paused()) { clock += dt; step(dt); stepFx(dt); } hudTick(); render(); saveT += dt; if (persistSoon && saveT > 3) { saveT = 0; persistSoon = 0; persist(); } }
+  requestAnimationFrame(frame);
+}
+home(); requestAnimationFrame(frame);
+if (location.hash === '#admin') openAdmin();
+if (PREFS) PREFS.get({ key: KEY }).then(r => { if (!r || !r.value) { persist(); return; } try { const s = JSON.parse(r.value); if ((s.ts || 0) > (save.ts || 0)) { save = merged(s); persist(); if (!G) home(); } } catch (e) {} }).catch(() => {});
+// Android back button: close a panel, pause a day, or go back to the hub
+try { const C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) C.registerPlugin('App').addListener('backButton', () => { const open = [...document.querySelectorAll('.ov.on')].pop(); if (open) { if (open.id === 'pause') ov('pause', false); else if (['shop', 'lab', 'store', 'recap', 'how', 'admin'].includes(open.id)) { ov(open.id, false); home(); } return; } if ($('#game').classList.contains('on')) { ov('pause', true); return; } location.href = '../index.html'; }); } catch (e) {}
+if (!CFG.RELEASE) window.__dh = { gunSVG, HUNTER, beastSVG, BEAST, CHAPTERS, get G() { return G; }, get save() { return save; }, set save(s) { save = merged(s); }, startLevel, step, stepFx, render, hudTick, moveItem, spawn, trash, findPair, findEquip, NB, COST, chapOf, home, play, manual(v) { manual = v; }, tick(d) { clock += d; } };
+})();
+</script>
+</body>
+</html>
