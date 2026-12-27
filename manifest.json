@@ -1,7 +1,7 @@
 {
   "name": "Polaris Puzzle - Merge Games",
   "short_name": "Polaris Puzzle",
-  "description": "Merge puzzle games for ages 13 and up. Start with Fizzworks: help Benny turn his struggling sparkling water brand into a hit.",
+  "description": "Three merge games for ages 13 and up: Fizzworks, Second Gear and Dust Hunter.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

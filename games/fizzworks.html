@@ -861,7 +861,7 @@ function deliver(from, oi) {
     setTimeout(() => { o.gone = true; renderOrders(); }, 350);
   } else renderOrders();
   renderHud(); updateTip();
-  if (G.orders.every(o => o.done)) setTimeout(win, 450); else checkStuck();
+  if (G.orders.every(o => o.done)) { const g = G; setTimeout(() => G === g && win(), 450); } else checkStuck();
   return true;
 }
 function trash(from) {
@@ -881,7 +881,7 @@ function checkStuck() {
   if (G.over || infinite || G.supply > 0) return;
   if (G.orders.every(o => o.done)) return;
   if (findPair() || deliverable() >= 0) return;
-  G.over = true; setTimeout(() => { $('#fMore').disabled = save.coins < 60; $('#fAd').hidden = !M.on; $('#fAd').textContent = M.adFree() ? '+6 free crates (ad-free bonus)' : 'Watch an ad: +6 crates'; ov('fail', true); }, 500);
+  const g = G; g.over = true; setTimeout(() => { if (G !== g) return; $('#fMore').disabled = save.coins < 60; $('#fAd').hidden = !M.on; $('#fAd').textContent = M.adFree() ? '+6 free crates (ad-free bonus)' : 'Watch an ad: +6 crates'; ov('fail', true); }, 500);
 }
 function hint() {
   const d = deliverable();
@@ -915,7 +915,8 @@ function win() {
   $('#wText').textContent = msgs[L % msgs.length] + (stars < 3 ? ' Use fewer crates for more stars.' : '');
   $('#wCoins').innerHTML = `<i class="coin"></i> +${coins}`;
   const wd = $('#wDouble'); wd.hidden = !M.on; wd.disabled = false; wd.textContent = M.adFree() ? 'Double coins (ad-free bonus)' : 'Watch an ad: double coins';
-  const after = () => {
+  const g = G, after = () => {
+    if (G !== g) return;
     if (L <= 100 && L % 10 === 0 && !save.seen.includes('o' + chapOf(L))) {
       const ch = chapOf(L);
       runStory(ch, 'outro', () => { save.seen.push('o' + ch); persist(); ov('win', true); }, true);
@@ -1138,7 +1139,7 @@ $('#stClose').onclick = () => { ov('store', false); home(); };
 $('#stRestore').onclick = () => M.restore().then(n => { toast(n ? 'Purchases restored' : 'Nothing to restore'); renderStore(); });
 if (!M.on) $('#bShop').hidden = true;
 $('#bHow').onclick = () => ov('how', true); $('#howOk').onclick = () => ov('how', false);
-$('#gPause').onclick = () => { if (G) ov('pause', true); };
+$('#gPause').onclick = () => { if (G && !G.over) ov('pause', true); };
 $('#pResume').onclick = () => ov('pause', false);
 $('#pRetry').onclick = () => startLevel(G.L);
 $('#pHome').onclick = home;
